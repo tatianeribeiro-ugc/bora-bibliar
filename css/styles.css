@@ -1046,3 +1046,21 @@ body.auth-open::after { display: none; }
   .ag-grid { grid-template-columns: 1fr; }
   .ag-paper textarea { min-height: 300px; }
 }
+.ag-fill { flex: 1; min-width: 90px; max-width: 220px; border: 0; border-bottom: 1.5px dashed var(--line); background: transparent; font: inherit; font-size: 14px; padding: 2px 4px; color: var(--ink); }
+.ag-fill:focus { outline: 0; border-bottom-color: var(--gold); }
+.ag-go { display: inline-flex; padding: 4px; border-radius: 6px; color: var(--navy-soft); }
+.ag-go:hover { background: var(--paper); }
+.ag-check-list li:has(.ag-fill) label { flex: none; }
+.ag-nota { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.ag-nota p { margin: 0 0 8px; font-family: 'Caveat', cursive; font-weight: 700; font-size: 21px; color: var(--navy); }
+.ag-nota-scale { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ag-nota-scale button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; cursor: pointer; font: inherit; font-weight: 700; font-size: 14px; color: var(--navy); }
+.ag-nota-scale button:hover { border-color: var(--navy-soft); }
+.ag-nota-scale button.on { background: var(--gold); border-color: var(--gold); color: #2A2340; }
+.ag-nota-scale button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+@media (max-width: 560px) { .ag-nota-scale { gap: 4px; } .ag-nota-scale button { width: 30px; height: 30px; font-size: 13px; } }
+.ag-verse { margin: 0 0 18px; padding: 20px 26px; border-radius: var(--radius); color: #fff; box-shadow: var(--shadow); background: radial-gradient(circle at 98% 0, rgba(255, 162, 42, .35), transparent 32%), radial-gradient(circle at 70% 150%, rgba(130, 172, 38, .25), transparent 34%), linear-gradient(115deg, var(--navy-deep), var(--navy) 55%, #6E5AB0); }
+.ag-verse-tag { display: inline-block; font-family: 'Caveat', cursive; font-weight: 700; font-size: 19px; color: var(--gold); margin-bottom: 4px; }
+.ag-verse blockquote { margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-style: italic; font-size: 19px; line-height: 1.45; }
+.ag-verse figcaption { margin-top: 8px; font-weight: 700; font-size: 13px; letter-spacing: .02em; color: #FFE2B8; }
+@media (max-width: 560px) { .ag-verse { padding: 16px 18px; } .ag-verse blockquote { font-size: 16.5px; } }

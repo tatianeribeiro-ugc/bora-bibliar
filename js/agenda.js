@@ -1,17 +1,63 @@
 // Agenda: o caderno do dia. Mostra os compromissos do Calendário (sem cadastrar duas vezes)
 // e dá espaço livre para escrever, post-its, lembretes e uma checklist pequena no rodapé.
-// Dados: Store 'agenda' (pessoal) { 'AAAA-MM-DD': { notes, postits, reminders, checklist } }.
+// Dados: Store 'agenda' (pessoal) { 'AAAA-MM-DD': { notes, postits, reminders, checklist, nota } }.
+// A checklist já começa com itens da rotina (DEFAULT_CHECK); o dia só é salvo quando a pessoa mexe em algo.
 
 const Agenda = (() => {
   const POSTIT_COLORS = ['amarelo', 'rosa', 'verde', 'azul'];
   let day = null; // dia aberto ('AAAA-MM-DD')
+
+  // versículo do dia: organização, perseverança e constância (um por dia, em rodízio)
+  const VERSES = [
+    ['Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.', 'Provérbios 16:3'],
+    ['Mas tudo deve ser feito com decência e ordem.', '1 Coríntios 14:40'],
+    ['Ensina-nos a contar os nossos dias para que o nosso coração alcance sabedoria.', 'Salmos 90:12'],
+    ['E não nos cansemos de fazer o bem, pois no tempo próprio colheremos, se não desanimarmos.', 'Gálatas 6:9'],
+    ['Tudo o que fizerem, façam de todo o coração, como para o Senhor, e não para os homens.', 'Colossenses 3:23'],
+    ['Os planos bem elaborados levam à fartura; mas o apressado sempre acaba na miséria.', 'Provérbios 21:5'],
+    ['Para tudo há uma ocasião certa; há um tempo certo para cada propósito debaixo do céu.', 'Eclesiastes 3:1'],
+    ['Mantenham-se firmes, e que nada os abale. Sejam sempre dedicados à obra do Senhor, pois vocês sabem que, no Senhor, o trabalho de vocês não será inútil.', '1 Coríntios 15:58'],
+    ['Corramos com perseverança a corrida que nos é proposta, tendo os olhos fitos em Jesus.', 'Hebreus 12:1-2'],
+    ['Lâmpada para os meus pés é a tua palavra e luz para o meu caminho.', 'Salmos 119:105'],
+    ['Busquem, pois, em primeiro lugar o Reino de Deus e a sua justiça, e todas essas coisas lhes serão acrescentadas.', 'Mateus 6:33'],
+    ['Tudo posso naquele que me fortalece.', 'Filipenses 4:13'],
+    ['Observe a formiga, preguiçoso, reflita nos caminhos dela e seja sábio!', 'Provérbios 6:6'],
+    ['Estou convencido de que aquele que começou boa obra em vocês, vai completá-la até o dia de Cristo Jesus.', 'Filipenses 1:6'],
+    ['Seja forte e corajoso! Não se apavore nem desanime, pois o Senhor, o seu Deus, estará com você por onde você andar.', 'Josué 1:9'],
+    ['Aqueles que esperam no Senhor renovam as suas forças. Voam alto como águias; correm e não ficam exaustos, andam e não se cansam.', 'Isaías 40:31'],
+    ['Esquecendo-me das coisas que ficaram para trás e avançando para as que estão adiante, prossigo para o alvo.', 'Filipenses 3:13-14'],
+    ['As misericórdias do Senhor renovam-se cada manhã; grande é a tua fidelidade.', 'Lamentações 3:22-23'],
+    ['Em seu coração o homem planeja o seu caminho, mas o Senhor determina os seus passos.', 'Provérbios 16:9'],
+    ['Alegrem-se na esperança, sejam pacientes na tribulação, perseverem na oração.', 'Romanos 12:12'],
+    ['Quem é fiel no pouco, também é fiel no muito.', 'Lucas 16:10'],
+    ['Como a cidade com seus muros derrubados, assim é quem não sabe dominar-se.', 'Provérbios 25:28'],
+    ['De manhã ouves, Senhor, o meu clamor; de manhã te apresento a minha oração e aguardo com esperança.', 'Salmos 5:3'],
+    ['Feliz é o homem que persevera na provação, porque depois de aprovado receberá a coroa da vida.', 'Tiago 1:12'],
+  ];
+  function verseOf(k) {
+    const d = Cal.dateOf(k);
+    const n = Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + d.getFullYear();
+    return VERSES[n % VERSES.length];
+  }
   let typingTimer = null;
 
-  const blankDay = () => ({ notes: '', postits: [], reminders: [], checklist: [] });
-  const get = (k) => ({ ...blankDay(), ...(Store.get('agenda') || {})[k] });
+  // itens que já vêm em toda checklist (a pessoa pode marcar, apagar ou acrescentar outros)
+  const DEFAULT_CHECK = () => [
+    { id: 'devocional', text: 'Devocional do dia', done: false, link: 'devocional' },
+    { id: 'leitura', text: 'Leitura do dia', done: false },
+    { id: 'estudo', text: 'Estudo', done: false },
+    { id: 'orar', text: 'Orar por', done: false, fill: '' },
+  ];
+  const isDefaultCheck = (list) => JSON.stringify(list) === JSON.stringify(DEFAULT_CHECK());
+  const blankDay = () => ({ notes: '', postits: [], reminders: [], checklist: DEFAULT_CHECK(), nota: null });
+  const get = (k) => {
+    const d = { ...blankDay(), ...(Store.get('agenda') || {})[k] };
+    if (!Array.isArray(d.checklist)) d.checklist = DEFAULT_CHECK();
+    return d;
+  };
   function put(k, data) {
     const all = { ...(Store.get('agenda') || {}) };
-    const empty = !data.notes.trim() && !data.postits.length && !data.reminders.length && !data.checklist.length;
+    const empty = !data.notes.trim() && !data.postits.length && !data.reminders.length && isDefaultCheck(data.checklist) && data.nota == null;
     if (empty) delete all[k]; else all[k] = data;
     Store.set('agenda', all);
   }
@@ -36,7 +82,14 @@ const Agenda = (() => {
     const done = d.checklist.filter((c) => c.done).length;
     const reminders = [...d.reminders].sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
 
+    const [vText, vRef] = verseOf(day);
     return `
+      <figure class="ag-verse">
+        <span class="ag-verse-tag">versículo do dia</span>
+        <blockquote>“${esc(vText)}”</blockquote>
+        <figcaption>${esc(vRef)}</figcaption>
+      </figure>
+
       <div class="ag-bar">
         <button class="icon-btn sm" data-ag="prev" aria-label="Dia anterior">${icon('chevronLeft', 18)}</button>
         <div class="ag-date"><strong>${esc(Cal.longDate(day))}</strong>${isToday ? '<span class="pill">hoje</span>' : ''}</div>
@@ -88,13 +141,22 @@ const Agenda = (() => {
         <div class="ag-head"><h3>checklist do dia</h3>${d.checklist.length ? `<small class="muted">${done} de ${d.checklist.length} feitos</small>` : ''}</div>
         ${d.checklist.length ? `<ul class="ag-list ag-check-list">${d.checklist.map((c) => `
           <li class="${c.done ? 'done' : ''}">
-            <label><input type="checkbox" data-ag-check="checklist" data-id="${c.id}" ${c.done ? 'checked' : ''} /><span>${esc(c.text)}</span></label>
+            <label><input type="checkbox" data-ag-check="checklist" data-id="${c.id}" ${c.done ? 'checked' : ''} /><span>${esc(c.text)}${c.fill !== undefined ? '…' : ''}</span></label>
+            ${c.fill !== undefined ? `<input class="ag-fill" data-ag-fill="${c.id}" value="${esc(c.fill)}" maxlength="60" placeholder="quem ou o quê?" aria-label="${esc(c.text)}..." />` : ''}
+            ${c.link ? `<a class="ag-go" href="#/${c.link}" title="abrir">${icon('arrowRight', 14)}</a>` : ''}
             <button type="button" class="ag-del" data-ag="del" data-list="checklist" data-id="${c.id}" aria-label="Apagar item">${icon('x', 14)}</button>
           </li>`).join('')}</ul>` : ''}
         <form class="ag-add" data-ag-form="checklist">
           <input name="text" maxlength="100" placeholder="Nova tarefa do dia" aria-label="Nova tarefa" required />
           <button class="btn btn-navy btn-sm" type="submit" aria-label="Adicionar tarefa">${icon('plus', 16)}</button>
         </form>
+        <div class="ag-nota">
+          <p>Uma nota para a minha rotina hoje</p>
+          <div class="ag-nota-scale" role="radiogroup" aria-label="Nota de 0 a 10 para a rotina de hoje">
+            ${Array.from({ length: 11 }, (_, n) => `<button type="button" role="radio" aria-checked="${d.nota === n}" class="${d.nota === n ? 'on' : ''}" data-ag="nota" data-n="${n}">${n}</button>`).join('')}
+          </div>
+          ${d.nota != null ? `<small class="muted">${['Amanhã é um novo dia. As misericórdias Dele se renovam a cada manhã (Lm 3:22-23).', 'Dia difícil. Descanse em Deus: Ele cuida de você (1 Pe 5:7).', 'Dia difícil. Descanse em Deus: Ele cuida de você (1 Pe 5:7).', 'Um passo de cada vez. Não desista de fazer o bem (Gl 6:9).', 'Um passo de cada vez. Não desista de fazer o bem (Gl 6:9).', 'Na metade do caminho! Continue firme (Fp 3:14).', 'Bom dia de caminhada! Continue firme (Fp 3:14).', 'Que dia bom! Tudo posso Naquele que me fortalece (Fp 4:13).', 'Que dia bom! Tudo posso Naquele que me fortalece (Fp 4:13).', 'Dia lindo! Dê graças ao Senhor, porque Ele é bom (Sl 136:1).', 'Dia nota 10! Dê graças ao Senhor, porque Ele é bom (Sl 136:1).'][d.nota]}</small>` : ''}
+        </div>
       </section>`;
   }
 
@@ -135,6 +197,12 @@ const Agenda = (() => {
       change((d) => { d.postits = d.postits.filter((x) => x.id !== id); });
       redraw();
     }
+    if (a === 'nota') {
+      flush();
+      const n = Number(b.dataset.n);
+      change((d) => { d.nota = d.nota === n ? null : n; });
+      redraw();
+    }
     if (a === 'del') {
       flush();
       change((d) => { d[b.dataset.list] = d[b.dataset.list].filter((x) => x.id !== id); });
@@ -147,18 +215,21 @@ const Agenda = (() => {
   function flush() {
     clearTimeout(typingTimer);
     if (!pending) return;
-    const { k, notes, postits } = pending;
+    const { k, notes, postits, fills } = pending;
     pending = null;
     const d = get(k);
     if (notes !== undefined) d.notes = notes;
+    Object.entries(fills || {}).forEach(([cid, v]) => { const c = d.checklist.find((x) => x.id === cid); if (c) c.fill = v; });
     Object.entries(postits || {}).forEach(([pid, text]) => { const p = d.postits.find((x) => x.id === pid); if (p) p.text = text; });
     put(k, d);
   }
   function onInput(e) {
     const t = e.target;
-    if (t.id !== 'agNotes' && !t.dataset.postit) return;
-    pending ||= { k: day, postits: {} };
-    if (t.id === 'agNotes') pending.notes = t.value; else pending.postits[t.dataset.postit] = t.value;
+    if (t.id !== 'agNotes' && !t.dataset.postit && !t.dataset.agFill) return;
+    pending ||= { k: day, postits: {}, fills: {} };
+    if (t.id === 'agNotes') pending.notes = t.value;
+    else if (t.dataset.agFill) pending.fills[t.dataset.agFill] = t.value;
+    else pending.postits[t.dataset.postit] = t.value;
     clearTimeout(typingTimer);
     typingTimer = setTimeout(flush, 600);
   }
