@@ -1,2 +1,3 @@
 .vscode/
 supabase/setup-privado.sql
+supabase/ia-privado.sql

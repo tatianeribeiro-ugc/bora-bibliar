@@ -405,8 +405,17 @@ const Cloud = (() => {
   const materialUrl = async (path, downloadName) =>
     (await q(sb.storage.from('materiais').createSignedUrl(path, 600, downloadName ? { download: downloadName } : undefined))).signedUrl;
 
+  // Assistente com IA: a conversa vai para a função "assistente" no servidor (a chave da IA fica lá).
+  async function askAssistant(body) {
+    const { data, error } = await sb.functions.invoke('assistente', { body });
+    if (!error) return data;
+    let info = null;
+    try { info = await error.context?.json(); } catch (e) { /* resposta sem corpo */ }
+    return info || { erro: 'rede' };
+  }
+
   return {
-    enabled, start, signOut, refreshShared, attend, members, allow, disallow,
+    enabled, start, signOut, refreshShared, attend, members, allow, disallow, askAssistant,
     materials, addMaterial, removeMaterial, materialUrl,
     userId: () => user?.id || null,
     email: () => user?.email || '',

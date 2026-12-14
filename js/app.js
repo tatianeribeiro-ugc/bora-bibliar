@@ -1,5 +1,5 @@
 // Ao publicar uma nova versão: aumente APP_VERSION aqui E a constante VERSION em sw.js.
-const APP_VERSION = '0.16.2';
+const APP_VERSION = '0.17.0';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -7,7 +7,7 @@ const $ = (sel) => document.querySelector(sel);
 function renderNav() {
   $('#nav').innerHTML = NAV.map((group) => `
     ${group.section ? `<p class="nav-section">${group.section}</p>` : ''}
-    ${group.items.map((id) => `
+    ${group.items.filter((id) => !PAGES[id].adminOnly || Store.get('profile').role === 'admin').map((id) => `
       <a class="nav-item" href="#/${id}" data-route="${id}">${icon(PAGES[id].icon)}<span>${PAGES[id].label}</span></a>`).join('')}
     <hr class="nav-sep" />`).join('').replace(/<hr class="nav-sep" \/>\s*$/, '');
 }
@@ -168,6 +168,7 @@ async function boot() {
   hydrateIcons();
   renderNav();
   if (Cloud.enabled) await Cloud.start(); // online: login + dados da conta
+  renderNav(); // de novo: itens só da administração aparecem depois do login
   Devo.ensurePlan(); // plano de 30 dias começa no primeiro acesso
   renderMe();
   render();
