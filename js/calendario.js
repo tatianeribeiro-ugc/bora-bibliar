@@ -526,7 +526,7 @@ const Cal = (() => {
 
   function onEnter() { view = null; }
 
-  return { render, onClick, onEnter, COLORS };
+  return { render, onClick, onEnter, COLORS, itemsOn, tagStyle, tagOf, KINDS, longDate, keyOf, dateOf, addDays, todayKey, uid };
 })();
 
 PAGES.calendario = {

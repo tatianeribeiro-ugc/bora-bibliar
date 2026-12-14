@@ -2,7 +2,7 @@
 
 const NAV = [
   { section: null, items: ['dashboard'] },
-  { section: 'Sua jornada', items: ['calendario', 'plano', 'devocional', 'assistente', 'biblioteca', 'materiais'] },
+  { section: 'Sua jornada', items: ['calendario', 'agenda', 'plano', 'devocional', 'assistente', 'biblioteca', 'materiais'] },
   { section: 'Interação', items: ['jogos', 'desafios', 'ranking', 'comunidade', 'encontros'] },
   { section: 'Minha conta', items: ['perfil', 'configuracoes'] },
 ];
