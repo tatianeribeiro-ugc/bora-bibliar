@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>As 12 portas · 12 dias de oração · Bora Bibliar</title>
+<meta name="description" content="Uma porta por dia, de 1 a 12 de janeiro de 2027. Devocional, desafio e oração para cada mês do ano." />
+<meta name="theme-color" content="#4F3F84" />
+<meta property="og:title" content="As 12 portas · 12 dias de oração" />
+<meta property="og:description" content="Uma porta por dia, de 1 a 12 de janeiro de 2027." />
+<meta property="og:image" content="https://tatianeribeiro-ugc.github.io/bora-bibliar/12-dias/capa.png" />
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Nunito:wght@400;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --roxo: #4F3F84; --roxo-escuro: #3B2F66; --roxo-suave: #6656A0; --roxo-claro: #F1EEF9;
+  --ambar: #FFA22A; --ambar-claro: #FFE8C7; --marrom: #5B3300;
+  --laranja: #FF662A; --laranja-claro: #FFE3D6; --verde: #82AC26; --verde-escuro: #4A6612; --verde-claro: #EAF3D3;
+  --papel: #FFF9F2; --linha: #F2E4D4; --tinta: #2A2340; --tinta-suave: #6A6180; --erro: #B4232F;
+  --sombra: 0 2px 4px rgba(79,63,132,.06), 0 14px 40px rgba(79,63,132,.14);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 17px/1.55 Nunito, system-ui, sans-serif; overflow-x: hidden; }
+h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+.miolo { width: min(960px, 100% - 32px); margin-inline: auto; position: relative; }
+.mao { font: 700 26px/1.1 Caveat, cursive; color: var(--ambar); }
+.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 20px; border: 0; border-radius: 14px; background: var(--laranja); color: var(--tinta);
+  font: 800 16px Nunito, sans-serif; letter-spacing: .02em; text-decoration: none; cursor: pointer; }
+.botao:disabled { opacity: .6; cursor: wait; }
+.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font-size: 14.5px; }
+
+/* topo */
+.topo { background: var(--roxo); color: #fff; padding: 20px 0 34px; position: relative; overflow: hidden; }
+.topo::before, .topo::after { content: ''; position: absolute; border-radius: 50%; }
+.topo::before { width: 200px; height: 200px; background: var(--roxo-suave); opacity: .35; right: -70px; top: -60px; }
+.topo::after { width: 12px; height: 12px; background: var(--ambar); left: 46%; bottom: 22px; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; color: #fff; width: fit-content; }
+.marca img { width: 34px; height: 34px; border-radius: 10px; background: var(--roxo-escuro); }
+.topo h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin-top: 28px; }
+.topo .sub { margin-top: 10px; color: #E3DDF3; max-width: 34em; }
+.status { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.contador { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); padding: 8px 14px; border-radius: 99px; font-weight: 700; }
+.contador b { font-variant-numeric: tabular-nums; color: var(--ambar); }
+.progresso { font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.barra { width: 120px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--verde); border-radius: 99px; transition: width .4s; }
+.quem { margin-top: 14px; font-size: 14.5px; color: #D9D1EE; }
+.aviso-previa { margin-top: 14px; background: var(--ambar-claro); color: var(--marrom); border-radius: 12px; padding: 10px 14px; font-size: 14.5px; font-weight: 700; }
+
+/* entrada */
+.entrada { background: #fff; border-radius: 18px; padding: 26px 22px; margin: -14px auto 0; max-width: 460px; box-shadow: var(--sombra); position: relative; }
+.entrada h2 { font-size: 24px; color: var(--roxo); }
+.entrada > p { margin-top: 6px; color: var(--tinta-suave); }
+.entrada form { margin-top: 16px; }
+.campo { display: block; font-weight: 700; font-size: 15px; margin-bottom: 14px; }
+.campo input { display: block; width: 100%; margin-top: 5px; padding: 12px 14px; font: 400 17px Nunito, sans-serif; color: inherit; background: var(--papel); border: 1.5px solid #A89DBD; border-radius: 12px; }
+.erro { color: var(--erro); font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+.erro:empty { display: none; }
+.entrada .botao { width: 100%; }
+.entrada .rodape { margin-top: 14px; font-size: 14.5px; color: var(--tinta-suave); text-align: center; }
+.entrada .rodape a { color: var(--roxo); font-weight: 700; }
+
+/* portas */
+.portas { list-style: none; padding: 0; margin: 34px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
+.porta { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 100%; aspect-ratio: 3 / 4.4;
+  border-radius: 999px 999px 12px 12px; padding: 0 6px 14px; border: 0; text-align: center; cursor: default; }
+.porta::before { content: ''; position: absolute; inset: 9px 9px 0; border-radius: 999px 999px 6px 6px; border: 1.5px solid rgba(255,255,255,.16); pointer-events: none; }
+.porta::after { content: ''; position: absolute; right: 18%; top: 56%; width: 8px; height: 8px; border-radius: 50%; background: var(--ambar); }
+.porta .num { font: 600 clamp(26px, 6vw, 38px)/1 Fraunces, serif; }
+.porta .mes { font-weight: 800; font-size: clamp(12.5px, 3vw, 15px); margin-top: 4px; }
+.porta .quando { font-size: 12px; margin-top: 4px; font-weight: 700; }
+.porta .cadeado { position: absolute; top: 26%; left: 50%; transform: translateX(-50%); width: 26px; height: 26px; opacity: .8; }
+.fechada { background: var(--roxo-escuro); color: #CFC7E6; }
+.fechada .quando { color: #B7ADD6; }
+.proxima { background: var(--roxo); color: #fff; box-shadow: 0 0 0 3px var(--ambar-claro); }
+.aberta { background: #fff; color: var(--roxo); cursor: pointer; box-shadow: 0 1px 2px rgba(79,63,132,.06), 0 10px 26px rgba(79,63,132,.12); border: 1.5px solid var(--linha); transition: transform .15s; }
+.aberta::before { border-color: var(--linha); }
+.aberta:hover { transform: translateY(-3px); }
+.aberta .quando { color: var(--tinta-suave); }
+.aberta.hoje { background: var(--ambar); color: var(--marrom); border-color: var(--ambar); box-shadow: 0 10px 28px rgba(255,162,42,.45); }
+.aberta.hoje::after { background: var(--marrom); }
+.aberta.hoje .quando { color: var(--marrom); }
+.aberta.feita { background: var(--verde-claro); border-color: #D3E6A8; color: var(--verde-escuro); }
+.aberta.feita::after { background: var(--verde); }
+.porta .selo { position: absolute; top: -8px; right: -4px; background: var(--laranja); color: var(--tinta); font: 700 16px/1 Caveat, cursive; padding: 5px 9px 4px; border-radius: 99px; }
+.porta .ok { position: absolute; top: -6px; right: -2px; width: 28px; height: 28px; border-radius: 50%; background: var(--verde); color: #fff; display: grid; place-items: center; }
+.porta .ok .ico { width: 16px; height: 16px; stroke-width: 3; }
+.legenda { margin: 26px 0 48px; font-size: 14.5px; color: var(--tinta-suave); text-align: center; }
+
+/* conteúdo do dia */
+dialog { width: min(640px, 100%); max-height: 100dvh; margin: auto; padding: 0; border: 0; border-radius: 22px; background: var(--papel); color: var(--tinta); box-shadow: var(--sombra); }
+dialog::backdrop { background: rgba(42,35,64,.55); }
+@media (max-width: 640px) { dialog { border-radius: 0; height: 100dvh; max-width: 100%; } }
+.dia-topo { background: var(--roxo); color: #fff; padding: 22px 22px 26px; position: sticky; top: 0; z-index: 1; }
+.dia-topo .fechar { position: absolute; top: 12px; right: 12px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.dia-topo .mao { font-size: 24px; }
+.dia-topo h2 { font-size: clamp(25px, 5vw, 32px); line-height: 1.15; margin-top: 4px; padding-right: 40px; }
+.dia-corpo { padding: 22px 22px 30px; display: grid; gap: 16px; }
+.dia-corpo h3 { font: 800 13px Nunito, sans-serif; letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.leia { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 14px 16px; }
+.leia .ico { color: var(--roxo); width: 28px; height: 28px; }
+.leia small { display: block; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave); }
+.leia b { font: 600 21px/1.2 Fraunces, serif; color: var(--roxo); }
+.devocional p + p { margin-top: 12px; }
+.devocional p { font-size: 17.5px; }
+.cartao { border-radius: 16px; padding: 16px 18px; }
+.cartao p { margin-top: 6px; }
+.desafio { background: var(--ambar-claro); color: var(--marrom); }
+.desafio p { color: var(--tinta); }
+.cumpri { margin-top: 14px; width: 100%; background: #fff; color: var(--marrom); border: 2px solid var(--ambar); }
+.cumpri.feito { background: var(--verde); border-color: var(--verde); color: #fff; }
+.oracao { background: var(--roxo-claro); color: var(--roxo); }
+.oracao p { color: var(--tinta); }
+.oracao blockquote { margin: 10px 0 0; font: italic 400 19px/1.45 Fraunces, serif; color: var(--roxo-escuro); }
+.pergunta { background: #fff; border: 1.5px dashed var(--laranja); color: #A63A10; }
+.pergunta p { color: var(--tinta); font-weight: 700; }
+.pergunta .botao { margin-top: 12px; width: 100%; background: var(--laranja-claro); }
+.navega { display: flex; justify-content: space-between; gap: 10px; }
+.navega button { background: none; border: 1.5px solid var(--linha); border-radius: 12px; padding: 10px 14px; font-weight: 700; color: var(--roxo); cursor: pointer; }
+.navega button:disabled { visibility: hidden; }
+
+@media (min-width: 640px) { .portas { grid-template-columns: repeat(4, 1fr); gap: 24px 18px; } }
+@media (min-width: 900px) { .portas { grid-template-columns: repeat(6, 1fr); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></symbol>
+  <symbol id="i-alvo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></symbol>
+  <symbol id="i-maos" viewBox="0 0 24 24"><path d="M12 21V9.5L9.3 3.6a1.2 1.2 0 0 0-2.2.9L8 11 5.5 14.5a3 3 0 0 0-.5 1.7V21"/><path d="M12 21V9.5l2.7-5.9a1.2 1.2 0 0 1 2.2.9L16 11l2.5 3.5a3 3 0 0 1 .5 1.7V21"/></symbol>
+  <symbol id="i-conversa" viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-3a2 2 0 0 1-2-2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<header class="topo">
+  <div class="miolo">
+    <a class="marca" href="../"><img src="../../icons/icon.svg" alt="" />Bora Bibliar</a>
+    <p class="mao" style="margin-top:26px" id="saudacao">12 dias de oração pelos 12 meses do ano</p>
+    <h1 style="margin-top:6px">As 12 portas</h1>
+    <p class="sub">Uma porta por dia, de 1 a 12 de janeiro. Cada uma abre à meia-noite (horário de Brasília) com o devocional, o desafio e a oração do mês.</p>
+    <div class="status" id="status" hidden>
+      <span class="contador" id="contador"></span>
+      <span class="progresso" id="progresso"></span>
+    </div>
+    <p class="aviso-previa" id="avisoPrevia" hidden>Modo prévia: você está vendo todas as portas antes da hora. Os participantes só veem cada porta no dia dela.</p>
+    <p class="quem" id="quem" hidden></p>
+  </div>
+</header>
+
+<main class="miolo">
+  <section class="entrada" id="entrada" hidden aria-labelledby="entradaTitulo">
+    <h2 id="entradaTitulo">Entre na jornada</h2>
+    <p>Use o e-mail e o WhatsApp que você colocou na inscrição.</p>
+    <form id="form" novalidate>
+      <label class="campo">E-mail
+        <input name="email" type="email" autocomplete="email" required /></label>
+      <label class="campo">WhatsApp com DDD
+        <input name="telefone" type="tel" autocomplete="tel" placeholder="(11) 91234-5678" required /></label>
+      <p class="erro" id="erro" role="alert"></p>
+      <button class="botao" type="submit">Abrir minhas portas</button>
+    </form>
+    <p class="rodape">Ainda não se inscreveu? <a href="../">Faça sua inscrição gratuita</a></p>
+  </section>
+
+  <ol class="portas" id="portas" aria-label="As 12 portas"></ol>
+  <p class="legenda" id="legenda" hidden>Perdeu um dia? Sem problema: as portas que já abriram continuam abertas.</p>
+</main>
+
+<dialog id="dia" aria-labelledby="diaTitulo">
+  <div class="dia-topo">
+    <button class="fechar" type="button" id="fechar" aria-label="Fechar"><svg class="ico"><use href="#i-x"/></svg></button>
+    <p class="mao" id="diaQuando"></p>
+    <h2 id="diaTitulo"></h2>
+  </div>
+  <div class="dia-corpo" id="diaCorpo"></div>
+</dialog>
+
+<script src="../../js/config.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const cfg = window.BB_CONFIG;
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const CHAVE = 'bb-12dias';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ico = (id) => `<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+// Meia-noite de Brasília (UTC-3, sem horário de verão) do dia N de janeiro de 2027.
+const abertura = (dia) => new Date(Date.UTC(2027, 0, dia, 3));
+
+let login = null;  // { email, telefone }
+let dados = null;  // resposta do servidor
+let aberto = 0;    // dia aberto no diálogo
+
+function lerLogin() { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch { return null; } }
+function salvarLogin(v) { try { v ? localStorage.setItem(CHAVE, JSON.stringify(v)) : localStorage.removeItem(CHAVE); } catch {} }
+
+async function rpc(nome, corpo) {
+  const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/${nome}`, {
+    method: 'POST', headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.message || 'ERRO');
+  return json;
+}
+
+// ---------- portas ----------
+function desenharPortas() {
+  const lib = dados ? dados.liberado : 0;
+  const hoje = dados ? dados.hoje : 0;
+  const feitos = new Set(dados ? dados.cumpridos : []);
+  $('portas').innerHTML = MESES.map((mes, i) => {
+    const d = i + 1;
+    if (d <= lib) {
+      const estado = feitos.has(d) ? 'feita' : d === hoje ? 'hoje' : '';
+      const extra = feitos.has(d) ? `<span class="ok" title="Desafio cumprido">${ico('check')}</span>` : d === hoje ? '<span class="selo">hoje!</span>' : '';
+      const rotulo = `Dia ${d}, ${mes}${feitos.has(d) ? ', desafio cumprido' : d === hoje ? ', porta de hoje' : ''}. Abrir`;
+      return `<li><button class="porta aberta ${estado}" type="button" data-dia="${d}" aria-label="${rotulo}">${extra}
+        <span class="num">${d}</span><span class="mes">${mes}</span><span class="quando">abrir</span></button></li>`;
+    }
+    const proxima = d === hoje + 1;
+    return `<li><div class="porta fechada ${proxima ? 'proxima' : ''}" aria-label="Dia ${d}, ${mes}. Abre em ${d} de janeiro">
+      <svg class="ico cadeado" aria-hidden="true"><use href="#i-cadeado"/></svg>
+      <span class="num">${d}</span><span class="mes">${mes}</span><span class="quando">${proxima ? 'é a próxima!' : `abre ${String(d).padStart(2, '0')}/01`}</span></div></li>`;
+  }).join('');
+}
+
+function desenharStatus() {
+  if (!dados) return;
+  $('status').hidden = false;
+  $('saudacao').textContent = `Que bom te ver, ${dados.nome}!`;
+  $('avisoPrevia').hidden = !dados.previa;
+  $('quem').hidden = false;
+  $('quem').innerHTML = `Entrou como ${esc(login.email)}. <button class="link" type="button" id="sair">Não é você? Sair</button>`;
+  $('sair').onclick = sair;
+  const n = dados.cumpridos.length;
+  $('progresso').innerHTML = `<span class="barra" aria-hidden="true"><i style="width:${(n / 12) * 100}%"></i></span>${n} de 12 desafios cumpridos`;
+  $('legenda').hidden = dados.liberado < 2;
+  contar();
+}
+
+let timer = null;
+function contar() {
+  clearInterval(timer);
+  const tick = () => {
+    const prox = dados.hoje + 1;
+    if (prox > 12) { $('contador').innerHTML = 'Jornada completa! 💛'; clearInterval(timer); return; }
+    const falta = abertura(prox) - Date.now();
+    if (falta <= 0) { clearInterval(timer); carregar(); return; }
+    const h = Math.floor(falta / 36e5), m = Math.floor(falta / 6e4) % 60, s = Math.floor(falta / 1e3) % 60;
+    const tempo = h >= 48 ? `${Math.floor(h / 24)} dias` : `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    $('contador').innerHTML = `${prox === 1 ? 'A primeira porta abre em' : `A porta ${prox} abre em`} <b>${tempo}</b>`;
+  };
+  tick();
+  timer = setInterval(tick, 1000);
+}
+
+// ---------- conteúdo do dia ----------
+function abrirDia(d) {
+  const p = dados.portas.find((x) => x.dia === d);
+  if (!p) return;
+  aberto = d;
+  const feito = dados.cumpridos.includes(d);
+  $('diaQuando').textContent = `Dia ${d} · ${p.mes}`;
+  $('diaTitulo').textContent = p.tema;
+  const paragrafos = p.devocional.split(/\n\s*\n/).map((t) => `<p>${esc(t.trim())}</p>`).join('');
+  const lib = dados.liberado;
+  $('diaCorpo').innerHTML = `
+    <div class="leia">${ico('livro')}<div><small>Leia na sua Bíblia</small><b>${esc(p.leitura)}</b></div></div>
+    <div class="devocional">${paragrafos}</div>
+    <section class="cartao desafio"><h3>${ico('alvo')}Desafio do dia</h3><p>${esc(p.desafio)}</p>
+      <button class="botao cumpri ${feito ? 'feito' : ''}" type="button" id="cumpri" aria-pressed="${feito}">${feito ? `${ico('check')} Desafio cumprido!` : 'Cumpri o desafio'}</button></section>
+    <section class="cartao oracao"><h3>${ico('maos')}Motivo de oração</h3><p>${esc(p.motivo_oracao)}</p><blockquote>${esc(p.oracao)}</blockquote></section>
+    <section class="cartao pergunta"><h3>${ico('conversa')}Pergunta para o grupo</h3><p>${esc(p.pergunta)}</p>
+      ${dados.grupo ? `<a class="botao" href="${esc(dados.grupo)}" target="_blank" rel="noopener">Responder no grupo do WhatsApp</a>` : ''}</section>
+    <nav class="navega" aria-label="Outros dias">
+      <button type="button" data-ir="${d - 1}" ${d <= 1 ? 'disabled' : ''}>← Dia ${d - 1}</button>
+      <button type="button" data-ir="${d + 1}" ${d >= lib ? 'disabled' : ''}>Dia ${d + 1} →</button>
+    </nav>`;
+  $('cumpri').onclick = () => cumprir(d, !dados.cumpridos.includes(d));
+  if (!$('dia').open) $('dia').showModal();
+  $('dia').scrollTop = 0;
+  $('fechar').focus();
+}
+
+async function cumprir(d, feito) {
+  const b = $('cumpri');
+  b.disabled = true;
+  try {
+    dados.cumpridos = await rpc('cumprir_desafio_12_dias', { p_email: login.email, p_telefone: login.telefone, p_dia: d, p_feito: feito });
+    abrirDia(d);
+    $('cumpri').focus();
+    desenharPortas(); desenharStatus();
+  } catch (e) {
+    console.error(e);
+    b.disabled = false;
+    alert('Não consegui salvar agora. Confira sua internet e tente de novo.');
+  }
+}
+
+$('portas').addEventListener('click', (e) => { const b = e.target.closest('[data-dia]'); if (b) abrirDia(+b.dataset.dia); });
+$('diaCorpo').addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) abrirDia(+b.dataset.ir); });
+$('fechar').onclick = () => $('dia').close();
+$('dia').addEventListener('close', () => document.querySelector(`[data-dia="${aberto}"]`)?.focus());
+$('dia').addEventListener('click', (e) => { if (e.target === $('dia')) $('dia').close(); });
+
+// ---------- entrada ----------
+async function carregar() {
+  try {
+    dados = await rpc('abrir_portas_12_dias', { p_email: login.email, p_telefone: login.telefone });
+    $('entrada').hidden = true;
+    desenharPortas(); desenharStatus();
+    return true;
+  } catch (e) {
+    if (e.message !== 'NAO_ENCONTRADO') console.error(e);
+    return e.message;
+  }
+}
+
+function sair() {
+  salvarLogin(null); login = null; dados = null; clearInterval(timer);
+  $('status').hidden = $('quem').hidden = $('avisoPrevia').hidden = $('legenda').hidden = true;
+  $('saudacao').textContent = '12 dias de oração pelos 12 meses do ano';
+  $('entrada').hidden = false;
+  desenharPortas();
+  $('form').elements.email.focus();
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const email = f.elements.email.value.trim(), telefone = f.elements.telefone.value.trim();
+  if (!email || telefone.replace(/\D/g, '').length < 8) { $('erro').textContent = 'Preencha o e-mail e o WhatsApp com DDD.'; return; }
+  const botao = f.querySelector('.botao');
+  botao.disabled = true; botao.textContent = 'Abrindo...'; $('erro').textContent = '';
+  login = { email, telefone };
+  const r = await carregar();
+  botao.disabled = false; botao.textContent = 'Abrir minhas portas';
+  if (r === true) { salvarLogin(login); $('portas').querySelector('button')?.focus(); return; }
+  login = null;
+  $('erro').textContent = r === 'NAO_ENCONTRADO'
+    ? 'Não achei uma inscrição com esse e-mail e WhatsApp. Confira os dados ou faça sua inscrição.'
+    : 'Não consegui abrir agora. Confira sua internet e tente de novo.';
+});
+
+(async () => {
+  desenharPortas();
+  const salvo = lerLogin();
+  if (salvo) {
+    login = salvo;
+    const r = await carregar();
+    if (r === true) return;
+    login = null;
+    if (r === 'NAO_ENCONTRADO') salvarLogin(null);
+    else { $('form').elements.email.value = salvo.email; $('form').elements.telefone.value = salvo.telefone; $('erro').textContent = 'Não consegui abrir agora. Confira sua internet e tente de novo.'; }
+  }
+  $('entrada').hidden = false;
+})();
+</script>
+</body>
+</html>

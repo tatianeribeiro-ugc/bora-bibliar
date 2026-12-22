@@ -1,3 +1,4 @@
 .vscode/
 supabase/setup-privado.sql
 supabase/ia-privado.sql
+supabase/doze-dias-portas-conteudo.sql
