@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jogos para o Natal em família · Bora Bibliar</title>
+<meta name="description" content="Mesa cheia, celular de lado e muita risada: sugestões de jogos bíblicos e jogos para a família toda neste Natal." />
+<meta name="theme-color" content="#4F3F84" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:title" content="Jogos para o Natal em família 🎄" />
+<meta property="og:description" content="Mesa cheia, celular de lado e muita risada: jogos bíblicos e jogos para todas as idades." />
+<meta property="og:url" content="https://tatianeribeiro-ugc.github.io/bora-bibliar/natal/" />
+<meta property="og:image" content="https://tatianeribeiro-ugc.github.io/bora-bibliar/natal/capa.png" />
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Nunito:wght@400;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --roxo: #4F3F84; --roxo-escuro: #3B2F66; --roxo-claro: #F1EEF9;
+  --ambar: #FFA22A; --ambar-claro: #FFE8C7; --marrom: #5B3300;
+  --laranja: #FF662A; --laranja-claro: #FFE3D6; --verde: #82AC26; --verde-claro: #EAF3D3; --verde-escuro: #4A6612;
+  --papel: #FFF9F2; --linha: #F2E4D4; --tinta: #2A2340; --tinta-suave: #6A6180;
+  --sombra: 0 2px 4px rgba(79,63,132,.06), 0 14px 40px rgba(79,63,132,.12);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 17px/1.55 Nunito, system-ui, sans-serif; overflow-x: hidden; }
+h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+.miolo { width: min(1080px, 100% - 32px); margin-inline: auto; position: relative; }
+.mao { font: 700 27px/1.1 Caveat, cursive; color: var(--laranja); margin: 0 0 6px; }
+:focus-visible { outline: 3px solid var(--roxo); outline-offset: 2px; }
+
+.topo { padding: 22px 0 0; }
+.marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--roxo); font-weight: 800; }
+.marca svg { width: 34px; height: 34px; }
+.marca small { display: block; font-size: 10px; letter-spacing: .08em; color: var(--tinta-suave); font-weight: 700; }
+
+.hero { padding: 44px 0 30px; }
+.hero h1 { font-size: clamp(36px, 6.4vw, 60px); line-height: 1.05; color: var(--roxo); max-width: 12em; }
+.hero .lead { font-size: 19px; color: var(--tinta-suave); max-width: 34em; margin-top: 14px; }
+.versiculo { margin-top: 22px; display: inline-block; background: var(--verde-claro); color: var(--verde-escuro); border-radius: 16px; padding: 12px 18px; }
+.versiculo em { font-family: Fraunces, Georgia, serif; font-style: italic; font-size: 18px; }
+.versiculo span { display: block; font-size: 13px; font-weight: 800; margin-top: 2px; }
+.enfeite { position: absolute; border-radius: 50%; pointer-events: none; }
+
+.grupo { padding: 34px 0 10px; }
+.grupo h2 { font-size: clamp(26px, 4vw, 34px); color: var(--roxo); }
+.grupo .sub { color: var(--tinta-suave); margin-top: 4px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 18px; margin-top: 20px; }
+.jogo { background: #fff; border: 1px solid var(--linha); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--sombra); }
+.jogo .foto { aspect-ratio: 1; background: var(--roxo-claro); display: grid; place-items: center; font-size: 56px; }
+.jogo .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jogo .corpo { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.tag { align-self: flex-start; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; border-radius: 99px; padding: 3px 10px; }
+.tag.biblico { background: var(--roxo-claro); color: var(--roxo); }
+.tag.familia { background: var(--ambar-claro); color: var(--marrom); }
+.tag.criancas { background: var(--verde-claro); color: var(--verde-escuro); }
+.jogo h3 { font-size: 19px; line-height: 1.2; color: var(--tinta); }
+.jogo p { font-size: 15.5px; color: var(--tinta-suave); flex: 1; }
+.botao { display: inline-flex; justify-content: center; align-items: center; gap: 8px; background: var(--laranja); color: #fff; text-decoration: none; font-weight: 800; border-radius: 14px; padding: 12px 16px; margin-top: 6px; transition: transform .15s, background .15s; }
+.botao:hover { background: #F0561A; transform: translateY(-1px); }
+
+.dicas { margin: 46px 0 0; background: var(--roxo); color: #fff; border-radius: 26px; padding: 30px 26px; }
+.dicas .mao { color: var(--ambar); }
+.dicas h2 { font-size: clamp(24px, 3.6vw, 32px); }
+.dicas ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.dicas li { background: rgba(255,255,255,.09); border-radius: 16px; padding: 14px 16px; font-size: 15.5px; }
+.dicas li b { display: block; color: var(--ambar); margin-bottom: 2px; }
+
+.convite { margin: 26px 0 0; background: var(--ambar-claro); border-radius: 26px; padding: 26px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.convite p { color: var(--marrom); max-width: 34em; }
+.convite b { font-family: Fraunces, Georgia, serif; font-size: 22px; display: block; color: var(--marrom); font-weight: 600; }
+
+.aviso { font-size: 13.5px; color: var(--tinta-suave); margin: 28px 0 0; max-width: 46em; }
+footer { padding: 26px 0 40px; font-size: 13.5px; color: var(--tinta-suave); }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="miolo">
+    <a class="marca" href="../12-dias/" aria-label="Bora Bibliar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>
+      <span>Bora Bibliar<small>CHRISTIAN HUB</small></span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="miolo">
+      <span class="enfeite" style="width:18px;height:18px;background:var(--ambar);right:6%;top:-6px" aria-hidden="true"></span>
+      <span class="enfeite" style="width:9px;height:9px;background:var(--laranja);right:13%;top:40px" aria-hidden="true"></span>
+      <span class="enfeite" style="width:8px;height:8px;background:var(--verde);right:3%;top:90px" aria-hidden="true"></span>
+      <p class="mao">natal em família 🎄</p>
+      <h1>Jogos para reunir a família neste Natal</h1>
+      <p class="lead">Mesa cheia, celular de lado e muita risada. Separamos jogos bíblicos e jogos para todas as idades, do vovô ao caçula. Bora jogar junto?</p>
+      <p class="versiculo"><em>“Oh! Como é bom e agradável viverem unidos os irmãos!”</em><span>Salmos 133:1</span></p>
+    </div>
+  </section>
+
+  <div class="miolo">
+    <section class="grupo" aria-labelledby="g1">
+      <h2 id="g1">Jogos bíblicos</h2>
+      <p class="sub">Para se divertir e ainda aprender (ou relembrar) a Palavra.</p>
+      <div class="grade" id="biblicos"></div>
+    </section>
+
+    <section class="grupo" aria-labelledby="g2">
+      <h2 id="g2">Para a família toda</h2>
+      <p class="sub">Clássicos e novidades que funcionam com qualquer idade.</p>
+      <div class="grade" id="familia"></div>
+    </section>
+
+    <section class="dicas" aria-labelledby="g3">
+      <p class="mao">dicas pra noite ficar especial</p>
+      <h2 id="g3">Mais que um jogo, um momento</h2>
+      <ul>
+        <li><b>Misture os times</b>Junte avós, pais e crianças no mesmo time. A graça é todo mundo participar.</li>
+        <li><b>Celular no cesto</b>Combine um tempinho sem telas. A conversa flui muito melhor.</li>
+        <li><b>Comece com gratidão</b>Antes do primeiro jogo, cada um conta uma coisa pela qual agradece a Deus neste ano.</li>
+        <li><b>Louvor vale ponto</b>No jogo de cantar, quem lembrar de um louvor com a palavra ganha ponto em dobro.</li>
+      </ul>
+    </section>
+
+    <section class="convite">
+      <p><b>E depois do Natal?</b>Comece 2027 com a gente: 12 dias de oração pelos 12 meses do ano, de 1 a 12 de janeiro, no WhatsApp. É gratuito!</p>
+      <a class="botao" href="../12-dias/">Quero participar</a>
+    </section>
+
+    <p class="aviso">Os links levam para a Shopee e são links de afiliado: se você comprar por eles, o Bora Bibliar pode receber uma pequena comissão, sem nenhum custo extra pra você. Preço, estoque e prazo de entrega são da loja. Confira o prazo antes de comprar se quiser receber antes do Natal.</p>
+  </div>
+</main>
+
+<footer><div class="miolo">Bora Bibliar · Christian Hub</div></footer>
+
+<script>
+const JOGOS = [
+  { grupo: 'biblicos', tag: ['biblico', 'bíblico'], nome: 'Palavra Bíblica Proibida', img: 'sg-11134201-820o7-mnhpwkii8aa056', emoji: '📖',
+    desc: 'Faça seu time adivinhar palavras e personagens da Bíblia sem falar as palavras proibidas. Ótimo para jogar em times.', link: 'https://s.shopee.com.br/50bbw6BPhv' },
+  { grupo: 'biblicos', tag: ['biblico', 'bíblico'], nome: 'Quem Sou Eu? Extreme · modo difícil', img: 'br-11134207-820md-mn2vmy5qt9mp6f', emoji: '🤔',
+    desc: 'Descubra o personagem bíblico pelas dicas. Versão difícil, para quem conhece bem a Bíblia (ou quer conhecer!).', link: 'https://s.shopee.com.br/BWMBDToW0' },
+  { grupo: 'familia', tag: ['familia', 'música'], nome: 'Cante a música com essa palavra', img: 'sg-11134201-82584-msmthcyk543l08', emoji: '🎤',
+    desc: 'Saiu a palavra, cante uma música que tenha ela. Vem com tabuleiro, microfone e 125 cartas. Dá pra jogar só com louvores!', link: 'https://s.shopee.com.br/5Av28PAmMw' },
+  { grupo: 'familia', tag: ['familia', 'família'], nome: 'Stop com temporizador', img: 'br-11134207-820mf-mmtppsr1xu6a1d', emoji: '⏱️',
+    desc: 'Aperte a letra e responda antes dos 10 segundos acabarem. Rápido, simples e cheio de risada.', link: 'https://s.shopee.com.br/4fylXUCgNp' },
+  { grupo: 'familia', tag: ['familia', 'família'], nome: '2 em 1: Quem Sou Eu + Mímica', img: 'sg-11134201-7rd3k-m7jr8encgok87c', emoji: '🎭',
+    desc: 'Dois jogos numa caixa só, com 150 cartas: adivinhação e mímica para a família inteira.', link: 'https://s.shopee.com.br/1CvyuURqz' },
+  { grupo: 'familia', tag: ['familia', 'família'], nome: 'Bingo com globo giratório', img: 'br-11134207-820li-mrmj98mmpr7o88', emoji: '🎱',
+    desc: 'Globo, 90 bolinhas e 12 cartelas. Do vovô ao caçula, todo mundo joga junto.', link: 'https://s.shopee.com.br/5qAivepUTU' },
+  { grupo: 'familia', tag: ['criancas', 'crianças'], nome: 'Jogo da Forca interativo', img: 'br-11134207-820l6-mpl5cxtawfeq38', emoji: '🔤',
+    desc: 'A forca clássica em versão de mesa. Divertida e ótima para as crianças brincarem com as palavras.', link: 'https://s.shopee.com.br/60U97xor8V' },
+  { grupo: 'familia', tag: ['criancas', 'crianças'], nome: 'Super Ludo pais e filhos', img: 'sg-11134201-7repe-m8zt0tvdh47l7e', emoji: '🎲',
+    desc: 'O ludo de sempre com 27 cartas de desafio, pensado para pais e filhos jogarem juntos.', link: 'https://s.shopee.com.br/5frIjLq7oT' },
+];
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+for (const j of JOGOS) {
+  const el = document.createElement('article');
+  el.className = 'jogo';
+  el.innerHTML = `
+    <a class="foto" href="${j.link}" target="_blank" rel="sponsored noopener" tabindex="-1" aria-hidden="true">
+      <img src="https://down-br.img.susercontent.com/file/${j.img}" alt="" loading="lazy" width="400" height="400">
+    </a>
+    <div class="corpo">
+      <span class="tag ${j.tag[0]}">${esc(j.tag[1])}</span>
+      <h3>${esc(j.nome)}</h3>
+      <p>${esc(j.desc)}</p>
+      <a class="botao" href="${j.link}" target="_blank" rel="sponsored noopener">Ver na Shopee</a>
+    </div>`;
+  el.querySelector('img').addEventListener('error', e => { e.target.parentNode.textContent = j.emoji; });
+  document.getElementById(j.grupo).appendChild(el);
+}
+</script>
+</body>
+</html>
