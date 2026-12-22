@@ -71,10 +71,12 @@ a { color: inherit; }
 .dicas li b { display: block; color: var(--ambar); margin-bottom: 2px; }
 
 .grupo .mao { font-size: 24px; }
-.apps { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.apps li { background: #fff; border: 1px solid var(--linha); border-radius: 18px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.apps { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.apps li { background: #fff; border: 1px solid var(--linha); border-radius: 18px; padding: 16px; display: flex; gap: 14px; align-items: flex-start; }
+.apps .icone { width: 76px; height: 76px; border-radius: 18px; flex: none; box-shadow: 0 1px 3px rgba(42,35,64,.18); background: var(--roxo-claro); }
+.apps li > div { display: grid; gap: 5px; min-width: 0; }
 .apps b { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 18px; line-height: 1.2; }
-.apps li > span:not(.tag) { font-size: 15px; color: var(--tinta-suave); }
+.apps .desc { font-size: 15px; color: var(--tinta-suave); }
 .apps .tag { justify-self: start; }
 .apps button { justify-self: start; margin-top: 4px; font: 800 14px Nunito, sans-serif; color: var(--roxo); background: var(--roxo-claro); border: 0; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
 .apps button.ok { background: var(--verde-claro); color: var(--verde-escuro); }
@@ -125,15 +127,13 @@ footer { padding: 26px 0 40px; font-size: 13.5px; color: var(--tinta-suave); }
     <section class="grupo" aria-labelledby="g4">
       <p class="mao">não comprou a tempo? tem de graça!</p>
       <h2 id="g4">Apps gratuitos no celular</h2>
-      <p class="sub">É só procurar o nome na loja de apps do seu celular. São gratuitos para baixar (alguns têm compras dentro do app, que são opcionais).</p>
+      <p class="sub">É só procurar o nome na loja de apps do seu celular. Use a foto do ícone para achar o app certo, porque às vezes aparecem outros com nome parecido. São gratuitos para baixar (alguns têm compras dentro do app, que são opcionais).</p>
       <ul class="apps">
-        <li><span class="tag biblico">bíblico</span><b>Mímica Bíblica</b><span>Charadas e mímica com personagens da Bíblia. Ótimo em família e na igreja.</span><button type="button" data-nome="Mímica Bíblica">Copiar nome</button></li>
-        <li><span class="tag biblico">bíblico</span><b>Jesus Quiz: Jogo do Milhão</b><span>Perguntas bíblicas no estilo show do milhão.</span><button type="button" data-nome="Jesus Quiz Jogo do Milhão">Copiar nome</button></li>
-        <li><span class="tag biblico">bíblico</span><b>Quiz Bíblico: Bom de Bíblia</b><span>Perguntas sobre a Bíblia para testar o que você sabe.</span><button type="button" data-nome="Quiz Bíblico Bom de Bíblia">Copiar nome</button></li>
-        <li><span class="tag biblico">bíblico</span><b>Quiz Bíblico Difícil</b><span>Para quem conhece bem a Bíblia. Funciona sem internet.</span><button type="button" data-nome="Quiz Bíblico Difícil">Copiar nome</button></li>
-        <li><span class="tag familia">família</span><b>Palavras Proibidas: Família</b><span>Descreva a palavra sem falar as proibidas, antes que o tempo acabe.</span><button type="button" data-nome="Palavras Proibidas Família">Copiar nome</button></li>
-        <li><span class="tag familia">família</span><b>Quem Sou Eu? / Charadas</b><span>Celular na testa e a turma dá as dicas. Tem vários apps com esse nome, escolha o que preferir.</span><button type="button" data-nome="Quem sou eu charadas">Copiar nome</button></li>
-        <li><span class="tag criancas">palavras</span><b>Anagramas: Jogo de Palavras</b><span>Forme palavras com as letras embaralhadas. Funciona sem internet.</span><button type="button" data-nome="Anagramas Jogo de Palavras">Copiar nome</button></li>
+        <li><img class="icone" src="apps/mimica-biblica.jpg" alt="Ícone do app Mímica Bíblica: Quem Sou Eu?" width="76" height="76" loading="lazy"><div><span class="tag biblico">bíblico</span><b>Mímica Bíblica: Quem Sou Eu?</b><span class="desc">Charadas e mímica com personagens da Bíblia. Ótimo em família e na igreja.</span><button type="button" data-nome="Mímica Bíblica">Copiar nome</button></div></li>
+        <li><img class="icone" src="apps/jesus-quiz.jpg" alt="Ícone do app Jesus Quiz: Jogo do Milhão" width="76" height="76" loading="lazy"><div><span class="tag biblico">bíblico</span><b>Jesus Quiz: Jogo do Milhão</b><span class="desc">Perguntas bíblicas no estilo show do milhão.</span><button type="button" data-nome="Jesus Quiz Jogo do Milhão">Copiar nome</button></div></li>
+        <li><img class="icone" src="apps/quiz-dificil.jpg" alt="Ícone do app Quiz Bíblico Difícil: Offline" width="76" height="76" loading="lazy"><div><span class="tag biblico">bíblico</span><b>Quiz Bíblico Difícil: Offline</b><span class="desc">Para quem conhece bem a Bíblia. Funciona sem internet.</span><button type="button" data-nome="Quiz Bíblico Difícil">Copiar nome</button></div></li>
+        <li><img class="icone" src="apps/quem-sou-eu.jpg" alt="Ícone do app Quem sou eu Charadas" width="76" height="76" loading="lazy"><div><span class="tag familia">família</span><b>Quem sou eu Charadas</b><span class="desc">Celular na testa e a turma dá as dicas: levante para passar, abaixe para acertar.</span><button type="button" data-nome="Quem sou eu Charadas">Copiar nome</button></div></li>
+        <li><img class="icone" src="apps/palavras-proibidas.jpg" alt="Ícone do app Palavras Proibidas: Família" width="76" height="76" loading="lazy"><div><span class="tag familia">família</span><b>Palavras Proibidas: Família</b><span class="desc">Descreva a palavra sem falar as proibidas, antes que o tempo acabe.</span><button type="button" data-nome="Palavras Proibidas Família">Copiar nome</button></div></li>
       </ul>
     </section>
 
