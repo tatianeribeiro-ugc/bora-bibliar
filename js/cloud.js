@@ -141,7 +141,8 @@ const Cloud = (() => {
     const isAdm = r.profile.role === 'admin';
     return {
       // o PDF vem de book_pdfs, que o banco só entrega para quem tem o Hub completo
-      books: r.books.map((b) => ({ id: b.id, title: b.title, author: b.author, buy: b.buy_link || '', link: r.pdfs[b.id] || b.link || '', color: b.color })),
+      books: r.books.map((b) => ({ id: b.id, title: b.title, author: b.author, buy: b.buy_link || '', link: r.pdfs[b.id] || b.link || '', gift: !!b.gift, color: b.color })),
+      giftCount: r.giftCount, // no gratuito os presentes não vêm; só quantos são
       announcements: r.anns.map((a) => ({ id: a.id, date: a.date, time: a.time || '', title: a.title, notes: a.notes || '', kind: a.kind, link: a.link || '' })),
       encontroKeys: Object.fromEntries(r.kws.map((k) => [k.announcement_id, { word: isAdm ? k.keyword : null, at: k.set_at }])),
       attendance: Object.fromEntries(r.att.map((a) => [a.announcement_id, a.created_at])),
@@ -155,9 +156,10 @@ const Cloud = (() => {
   }
 
   async function fetchShared(profile) {
-    const [books, pdfRows, anns, att, revs, wall, settings, community] = await Promise.all([
+    const [books, pdfRows, giftCount, anns, att, revs, wall, settings, community] = await Promise.all([
       q(sb.from('books').select('*').order('position')),
       sb.from('book_pdfs').select('*').then((r) => r.data || []), // vazio no plano gratuito
+      sb.rpc('qtd_presentes').then((r) => r.data || 0),
       q(sb.from('announcements').select('*')),
       q(sb.from('attendance').select('announcement_id, created_at')),
       q(sb.from('reviews_public').select('*')),
@@ -169,7 +171,7 @@ const Cloud = (() => {
       ? await q(sb.from('encontro_keywords').select('*'))
       : await q(sb.rpc('encontros_abertos'));
     const pdfs = Object.fromEntries(pdfRows.map((x) => [x.book_id, x.link]));
-    return shapeShared({ profile, books, pdfs, anns, att, revs, wall, settings, community, kws });
+    return shapeShared({ profile, books, pdfs, giftCount, anns, att, revs, wall, settings, community, kws });
   }
 
   async function loadAll() {
@@ -248,7 +250,7 @@ const Cloud = (() => {
     async books(prev, next) {
       const d = diffList(prev, next);
       const saved = [...d.added, ...d.changed];
-      const rows = saved.map(({ x, i }) => ({ id: x.id, title: x.title, author: x.author || '', buy_link: x.buy || '', color: x.color || 'navy', position: i }));
+      const rows = saved.map(({ x, i }) => ({ id: x.id, title: x.title, author: x.author || '', buy_link: x.buy || '', gift: !!x.gift, color: x.color || 'navy', position: i }));
       if (rows.length) await q(sb.from('books').upsert(rows));
       // o PDF fica numa tabela à parte, trancada para o plano gratuito
       const withPdf = saved.filter(({ x }) => x.link).map(({ x }) => ({ book_id: x.id, link: x.link }));

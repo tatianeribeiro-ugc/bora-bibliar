@@ -1,4 +1,5 @@
-// Biblioteca: estante de livros (catálogo da administração, cada livro abre o PDF no Drive),
+// Biblioteca: estante de indicações (cada livro abre o link de compra) e prateleira de presentes
+// (leitura livre em PDF, só no Hub completo),
 // minha leitura (status + nota, pessoal) e resenhas públicas.
 // Dados: Store 'books' (catálogo, só admin edita), 'reading' (pessoal), 'reviews' e 'reviewLikes'.
 
@@ -62,37 +63,64 @@ const Library = (() => {
       `<button class="tab ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-tab="${k}">${label}${lock(k)}</button>`).join('')}</div>`;
   }
 
-  function shelfHtml() {
-    const list = books();
+  function spinesHtml(list) {
     const r = reading();
+    return list.map((b) => {
+      const c = spineOf(b);
+      const st = r[b.id]?.status;
+      return `<div class="spine-slot"><button class="spine" data-spine="${b.id}"
+          style="--bg:${c.bg};--fg:${c.fg};--h:${heightOf(b.id)}px"
+          title="${esc(b.title)}${b.author ? ' — ' + esc(b.author) : ''}"
+          aria-label="${editMode ? 'Editar' : 'Abrir'} ${esc(b.title)}${b.author ? ', de ' + esc(b.author) : ''}">
+        ${st === 'concluido' ? '<span class="spine-flag" aria-hidden="true">✓</span>' : st === 'lendo' ? '<span class="spine-flag reading" aria-hidden="true"></span>' : ''}
+        <span class="spine-txt${b.title.length > 24 ? ' long' : ''}"><strong>${esc(b.title)}</strong><small>${esc(b.author || '')}</small></span>
+      </button></div>`;
+    }).join('');
+  }
+
+  // Prateleira de presentes: no gratuito o banco não manda esses livros, só a quantidade (giftCount),
+  // então aparecem lombadas-surpresa, sem nome.
+  function giftShelfHtml() {
+    const gifts = books().filter((b) => b.gift);
+    const surprise = hasFull() ? 0 : Store.get('giftCount') || 0;
+    if (!gifts.length && !surprise) return '';
+    const mystery = Array.from({ length: surprise }, (_, i) => `<div class="spine-slot"><button class="spine gift-wrap" data-gift-surprise
+        style="--h:${212 + ((i * 13) % 24)}px" aria-label="Livro-presente surpresa do Hub completo">
+        <span class="gift-bow" aria-hidden="true">🎀</span>
+        <span class="spine-txt"><strong>presente</strong><small>surpresa</small></span>
+      </button></div>`).join('');
+    return `
+      <div class="card shelf-card gift-shelf ${editMode ? 'editing' : ''}">
+        <div class="gift-head">
+          <h3>🎁 Prateleira de presentes · leitura livre</h3>
+          <span class="pill pill-lock">${icon('lock', 14)} exclusivo do Hub completo</span>
+        </div>
+        <p class="muted shelf-sub">${hasFull()
+          ? 'Clássicos da fé pra ler aqui mesmo, de presente pra você. 💛'
+          : 'Clássicos da fé que chegam de presente pra quem tiver o Hub completo. Quais são? Surpresa! 👀'}</p>
+        <div class="shelf">${spinesHtml(gifts)}${mystery}</div>
+        ${hasFull() && gifts.length ? `<p class="shelf-hint">${editMode ? '✏️ toque num livro pra editar' : 'toque numa lombada pra ler 📖'}</p>` : ''}
+      </div>`;
+  }
+
+  function shelfHtml() {
+    const list = books().filter((b) => !b.gift);
     const adminBar = isAdmin() ? `
       <div class="shelf-admin">
         <button class="btn btn-navy btn-sm" data-lib="add">${icon('plus', 16)} adicionar livro</button>
-        ${list.length ? `<button class="btn btn-soft btn-sm" data-lib="edit" aria-pressed="${editMode}">${icon('pencil', 15)} ${editMode ? 'pronto' : 'editar estante'}</button>` : ''}
+        ${books().length ? `<button class="btn btn-soft btn-sm" data-lib="edit" aria-pressed="${editMode}">${icon('pencil', 15)} ${editMode ? 'pronto' : 'editar estante'}</button>` : ''}
       </div>` : '';
-    if (!list.length) {
-      return `${adminBar}<div class="card shelf-card"><div class="shelf-empty">
-        <span aria-hidden="true">📚</span><strong>A estante está esperando os primeiros livros.</strong>
-        <small>${isAdmin() ? 'Clique em “adicionar livro” e cole o link do PDF no Drive.' : 'Em breve teremos livros por aqui!'}</small>
-      </div></div>`;
-    }
-    return `${adminBar}
+    const main = list.length ? `
       <div class="card shelf-card ${editMode ? 'editing' : ''}">
-        <div class="shelf">
-          ${list.map((b) => {
-            const c = spineOf(b);
-            const st = r[b.id]?.status;
-            return `<div class="spine-slot"><button class="spine" data-spine="${b.id}"
-                style="--bg:${c.bg};--fg:${c.fg};--h:${heightOf(b.id)}px"
-                title="${esc(b.title)}${b.author ? ' — ' + esc(b.author) : ''}"
-                aria-label="${editMode ? 'Editar' : 'Abrir'} ${esc(b.title)}${b.author ? ', de ' + esc(b.author) : ''}">
-              ${st === 'concluido' ? '<span class="spine-flag" aria-hidden="true">✓</span>' : st === 'lendo' ? '<span class="spine-flag reading" aria-hidden="true"></span>' : ''}
-              <span class="spine-txt${b.title.length > 24 ? ' long' : ''}"><strong>${esc(b.title)}</strong><small>${esc(b.author || '')}</small></span>
-            </button></div>`;
-          }).join('')}
-        </div>
-        <p class="shelf-hint">${editMode ? '✏️ toque num livro pra editar' : hasFull() ? 'toque numa lombada pra abrir o livro 👆' : 'toque numa lombada pra ver onde comprar 🛒'}</p>
-      </div>`;
+        <div class="gift-head"><h3>🛒 Indicações de leitura</h3></div>
+        <p class="muted shelf-sub">Livros que a gente recomenda, com o link de onde comprar.</p>
+        <div class="shelf">${spinesHtml(list)}</div>
+        <p class="shelf-hint">${editMode ? '✏️ toque num livro pra editar' : 'toque numa lombada pra ver onde comprar 🛒'}</p>
+      </div>` : `<div class="card shelf-card"><div class="shelf-empty">
+        <span aria-hidden="true">📚</span><strong>A estante está esperando os primeiros livros.</strong>
+        <small>${isAdmin() ? 'Clique em “adicionar livro” e cole o link de compra.' : 'Em breve teremos livros por aqui!'}</small>
+      </div></div>`;
+    return `${adminBar}${main}${giftShelfHtml()}`;
   }
 
   function stars(id, rating, interactive) {
@@ -172,9 +200,9 @@ const Library = (() => {
     const locked = tab !== 'estante' && !hasFull();
     const body = locked ? lockedCard({
       face: 'biblia',
-      title: 'Leia os livros aqui mesmo, no Hub completo',
-      text: 'No Hub completo você lê os livros da estante direto aqui, acompanha sua leitura e troca resenhas com a comunidade.',
-      bullets: ['Livros em PDF pra ler no Hub', 'Minha leitura: status, notas e XP por livro concluído', 'Resenhas públicas pra curtir e comentar'],
+      title: 'Leitura livre e comunidade, no Hub completo',
+      text: 'No Hub completo você lê os livros da prateleira de presentes direto aqui, acompanha sua leitura e troca resenhas com a comunidade.',
+      bullets: ['Livros de presente pra ler no Hub', 'Minha leitura: status, notas e XP por livro concluído', 'Resenhas públicas pra curtir e comentar'],
     }) : tab === 'leitura' ? readingHtml() : tab === 'resenhas' ? reviewsHtml() : shelfHtml();
     return `${tabs()}<div class="tab-body">${body}</div>`;
   }
@@ -204,9 +232,10 @@ const Library = (() => {
     const f = dlg.querySelector('form');
     if (!f) return;
     ['title', 'author', 'link', 'buy'].forEach((n) => { form[n] = f.elements[n].value; });
+    form.gift = f.elements.gift.checked;
   }
   function openForm(b) {
-    form = { id: b?.id || null, title: b?.title || '', author: b?.author || '', link: b?.link || '', buy: b?.buy || '', color: b?.color || 'navy' };
+    form = { id: b?.id || null, title: b?.title || '', author: b?.author || '', link: b?.link || '', buy: b?.buy || '', gift: !!b?.gift, color: b?.color || 'navy' };
     ensureDlg();
     drawForm();
     if (!dlg.open) dlg.showModal();
@@ -221,9 +250,11 @@ const Library = (() => {
       <label class="fld">Autor(a)<input name="author" value="${esc(f.author)}" maxlength="60" placeholder="Ex.: John Bunyan" /></label>
       <label class="fld"><span>Link do PDF no Drive <small>(pode colocar depois)</small></span>
         <input type="url" name="link" value="${esc(f.link)}" placeholder="https://drive.google.com/..." /></label>
-      <p class="fld-help">No Drive: botão direito no PDF → Compartilhar → “Qualquer pessoa com o link” → Copiar link. 🔒 Só quem tem o Hub completo vê o PDF.</p>
-      <label class="fld"><span>Link de compra <small>(o que o plano gratuito vê)</small></span>
+      <p class="fld-help">Só vale para livros da 🎁 prateleira de presentes (leitura livre, Hub completo). Nos outros livros a estante abre o link de compra. No Drive: botão direito no PDF → Compartilhar → “Qualquer pessoa com o link” → Copiar link.</p>
+      <label class="fld"><span>Link de compra <small>(abre na estante de indicações)</small></span>
         <input type="url" name="buy" value="${esc(f.buy)}" placeholder="https://www.amazon.com.br/..." /></label>
+      <label class="fld-check"><input type="checkbox" name="gift" ${f.gift ? 'checked' : ''} />
+        <span>🎁 Prateleira de presentes <small>(exclusivo do Hub completo; no gratuito aparece como surpresa, sem o nome)</small></span></label>
       <div class="fld"><span>Cor da lombada</span>
         <div class="swatches big">${Object.entries(SPINES).map(([k, c]) =>
           `<button type="button" class="swatch ${f.color === k ? 'sel' : ''}" data-bcolor="${k}" aria-pressed="${f.color === k}" aria-label="${c.label}" style="--sw:${c.bg}"></button>`).join('')}</div>
@@ -246,7 +277,7 @@ const Library = (() => {
     if (link && !safeLink(link)) return err('O link precisa começar com https://', 'link');
     const buy = form.buy.trim();
     if (buy && !safeLink(buy)) return err('O link de compra precisa começar com https://', 'buy');
-    const item = { id: form.id || uid(), title, author: form.author.trim(), link, buy, color: form.color };
+    const item = { id: form.id || uid(), title, author: form.author.trim(), link, buy, gift: !!form.gift, color: form.color };
     const list = books();
     const i = list.findIndex((b) => b.id === item.id);
     if (i >= 0) list[i] = item; else list.push(item);
@@ -265,12 +296,13 @@ const Library = (() => {
     if (a === 'add') return openForm(null);
     if (a === 'edit') { editMode = !editMode; refreshContent(); document.querySelector('[data-lib="edit"]')?.focus(); return; }
 
+    if (t.closest('[data-gift-surprise]')) { toast('🎁 Esse é um presente-surpresa do Hub completo. Chega em breve! 👀'); return; }
     const sp = t.closest('[data-spine]');
     if (sp) {
       const b = bookOf(sp.dataset.spine);
       if (editMode) return openForm(b);
-      if (!hasFull()) {
-        // gratuito: a estante é sugestão de leitura, com o link de compra
+      if (!b.gift) {
+        // estante de indicações (todos os planos): sempre o link de compra. PDF só na prateleira de presentes.
         if (!safeLink(b.buy)) { toast('O link de compra deste livro chega em breve! 🛒'); return; }
         window.open(b.buy, '_blank', 'noopener');
         return;
