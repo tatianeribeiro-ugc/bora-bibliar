@@ -1,5 +1,5 @@
 // Ao publicar uma nova versão: aumente APP_VERSION aqui E a constante VERSION em sw.js.
-const APP_VERSION = '0.19.0';
+const APP_VERSION = '0.20.0';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -8,7 +8,7 @@ function renderNav() {
   $('#nav').innerHTML = NAV.map((group) => `
     ${group.section ? `<p class="nav-section">${group.section}</p>` : ''}
     ${group.items.filter((id) => !PAGES[id].adminOnly || Store.get('profile').role === 'admin').map((id) => `
-      <a class="nav-item" href="#/${id}" data-route="${id}">${icon(PAGES[id].icon)}<span>${PAGES[id].label}</span></a>`).join('')}
+      <a class="nav-item ${isLocked(id) ? 'locked' : ''}" href="#/${id}" data-route="${id}">${icon(PAGES[id].icon)}<span>${PAGES[id].label}</span>${isLocked(id) ? `<span class="nav-lock" aria-label="Hub completo">${icon('lock', 14)}</span>` : ''}</a>`).join('')}
     <hr class="nav-sep" />`).join('').replace(/<hr class="nav-sep" \/>\s*$/, '');
 }
 
@@ -24,16 +24,21 @@ function currentRoute() {
   return PAGES[id] ? id : 'dashboard';
 }
 
+// Página trancada (plano gratuito): no lugar da tela, mostra a vitrine do Hub completo.
+function pageOf(id) {
+  return isLocked(id) ? { ...PAGES[id], render: () => lockedPage(id), afterRender: null, onEnter: null, onClick: null, onSubmit: null, onInput: null } : PAGES[id];
+}
+
 // Redesenha só o conteúdo da tela atual, sem rolar pro topo (usado por telas interativas).
 function refreshContent() {
-  const page = PAGES[currentRoute()];
+  const page = pageOf(currentRoute());
   $('#content').innerHTML = page.render();
   page.afterRender?.();
 }
 
 function render() {
   const id = currentRoute();
-  const page = PAGES[id];
+  const page = pageOf(id);
   page.onEnter?.();
   $('#pageTitle').textContent = page.label;
   $('#pageSub').textContent = page.sub;
@@ -75,7 +80,7 @@ function toast(msg) {
 
 // ---------- Ações das telas ----------
 function onContentClick(e) {
-  PAGES[currentRoute()].onClick?.(e);
+  pageOf(currentRoute()).onClick?.(e);
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const action = btn.dataset.action;
@@ -122,11 +127,12 @@ async function onImport(e) {
 }
 
 function onSubmit(e) {
-  PAGES[currentRoute()].onSubmit?.(e);
+  pageOf(currentRoute()).onSubmit?.(e);
   if (e.target.id !== 'profileForm') return;
   e.preventDefault();
   const f = new FormData(e.target);
   Store.set('profile', {
+    ...Store.get('profile'), // mantém papel (admin) e plano
     name: f.get('name').trim(),
     church: f.get('church').trim(),
     bio: f.get('bio').trim(),
@@ -180,6 +186,6 @@ $('#scrim').addEventListener('click', closeMenu);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 $('#content').addEventListener('click', onContentClick);
 $('#content').addEventListener('submit', onSubmit);
-$('#content').addEventListener('input', (e) => PAGES[currentRoute()].onInput?.(e));
+$('#content').addEventListener('input', (e) => pageOf(currentRoute()).onInput?.(e));
 $('#importFile').addEventListener('change', onImport);
 registerSW();

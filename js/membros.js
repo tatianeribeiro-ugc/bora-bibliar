@@ -20,8 +20,9 @@ Bora bibliar! 💛`;
       <div class="member">
         <span class="avatar sm ${m.cadastrado ? '' : 'anon'}" aria-hidden="true">${m.cadastrado ? esc((m.nome || m.email).charAt(0).toUpperCase()) : '✉️'}</span>
         <span class="member-txt"><strong>${esc(m.nome || m.email)}</strong>
-          <small>${m.nome ? esc(m.email) + ' · ' : ''}${m.admin ? 'administração · ' : ''}${m.cadastrado ? '✓ já criou a conta' : '⏳ ainda não criou a conta'}</small></span>
+          <small>${m.nome ? esc(m.email) + ' · ' : ''}${m.admin ? 'administração · ' : m.cadastrado ? (m.plano === 'completo' ? '⭐ Hub completo · ' : 'gratuito · ') : ''}${m.cadastrado ? '✓ já criou a conta' : '⏳ ainda não criou a conta'}</small></span>
         <span class="member-act">
+          ${m.cadastrado && !m.admin ? `<button class="btn-link sm" data-m-plan="${esc(m.email)}" data-plan="${m.plano === 'completo' ? 'gratis' : 'completo'}">${m.plano === 'completo' ? 'voltar pro gratuito' : 'dar Hub completo'}</button>` : ''}
           ${m.cadastrado ? '' : `<button class="btn btn-soft btn-sm" data-m-wa="${esc(m.email)}">enviar pelo WhatsApp</button>
           <button class="btn-link sm" data-m-copy="${esc(m.email)}">copiar convite</button>`}
           ${m.admin ? '' : `<button class="btn-link sm" data-m-del="${esc(m.email)}">remover</button>`}
@@ -29,7 +30,7 @@ Bora bibliar! 💛`;
       </div>`).join('');
     return `<h3 class="section-title">membros liberados</h3>
       <div class="card members">
-        <p class="muted">Só quem tem o e-mail nesta lista consegue criar a conta. Libere o e-mail, mande o convite e a pessoa cria a própria senha.</p>
+        <p class="muted">Só quem tem o e-mail nesta lista consegue criar a conta. Libere o e-mail, mande o convite e a pessoa cria a própria senha. Toda conta começa no plano gratuito; depois que a pessoa criar a conta, dá pra liberar o Hub completo aqui.</p>
         <form class="member-add" data-member-form novalidate>
           <label class="fld"><span class="sr-only">E-mail para liberar</span>
             <input name="email" type="email" placeholder="email@daPessoa.com" autocomplete="off" /></label>
@@ -66,6 +67,14 @@ Bora bibliar! 💛`;
     if (c) return copy(invite(c.dataset.mCopy));
     const w = t.closest('[data-m-wa]');
     if (w) return window.open('https://wa.me/?text=' + encodeURIComponent(invite(w.dataset.mWa)), '_blank', 'noopener');
+    const pl = t.closest('[data-m-plan]');
+    if (pl) {
+      const { mPlan: email, plan } = pl.dataset;
+      if (!confirm(plan === 'completo' ? `Liberar o Hub completo para ${email}?` : `Voltar ${email} para o plano gratuito?`)) return;
+      Cloud.setPlan(email, plan).then(() => { toast(plan === 'completo' ? 'Hub completo liberado! ⭐' : 'Voltou pro plano gratuito.'); load(); })
+        .catch(() => toast('⚠️ Não consegui trocar o plano. Tente de novo.'));
+      return;
+    }
     const d = t.closest('[data-m-del]');
     if (d) {
       if (!confirm(`Remover ${d.dataset.mDel} da lista de liberados?`)) return;

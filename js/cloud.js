@@ -140,7 +140,8 @@ const Cloud = (() => {
   function shapeShared(r) {
     const isAdm = r.profile.role === 'admin';
     return {
-      books: r.books.map((b) => ({ id: b.id, title: b.title, author: b.author, link: b.link, color: b.color })),
+      // o PDF vem de book_pdfs, que o banco só entrega para quem tem o Hub completo
+      books: r.books.map((b) => ({ id: b.id, title: b.title, author: b.author, buy: b.buy_link || '', link: r.pdfs[b.id] || b.link || '', color: b.color })),
       announcements: r.anns.map((a) => ({ id: a.id, date: a.date, time: a.time || '', title: a.title, notes: a.notes || '', kind: a.kind, link: a.link || '' })),
       encontroKeys: Object.fromEntries(r.kws.map((k) => [k.announcement_id, { word: isAdm ? k.keyword : null, at: k.set_at }])),
       attendance: Object.fromEntries(r.att.map((a) => [a.announcement_id, a.created_at])),
@@ -154,8 +155,9 @@ const Cloud = (() => {
   }
 
   async function fetchShared(profile) {
-    const [books, anns, att, revs, wall, settings, community] = await Promise.all([
+    const [books, pdfRows, anns, att, revs, wall, settings, community] = await Promise.all([
       q(sb.from('books').select('*').order('position')),
+      sb.from('book_pdfs').select('*').then((r) => r.data || []), // vazio no plano gratuito
       q(sb.from('announcements').select('*')),
       q(sb.from('attendance').select('announcement_id, created_at')),
       q(sb.from('reviews_public').select('*')),
@@ -166,13 +168,14 @@ const Cloud = (() => {
     const kws = profile.role === 'admin'
       ? await q(sb.from('encontro_keywords').select('*'))
       : await q(sb.rpc('encontros_abertos'));
-    return shapeShared({ profile, books, anns, att, revs, wall, settings, community, kws });
+    const pdfs = Object.fromEntries(pdfRows.map((x) => [x.book_id, x.link]));
+    return shapeShared({ profile, books, pdfs, anns, att, revs, wall, settings, community, kws });
   }
 
   async function loadAll() {
     const prof = await q(sb.from('profiles').select('*').eq('id', user.id).single());
     const st = await q(sb.from('user_state').select('data').eq('user_id', user.id).maybeSingle());
-    const profile = { name: prof.name, church: prof.church, bio: prof.bio, role: prof.role };
+    const profile = { name: prof.name, church: prof.church, bio: prof.bio, role: prof.role, plano: prof.plano || 'gratis' };
     let personal = st?.data || null;
     let migrated = false;
     if (!personal) {
@@ -244,8 +247,14 @@ const Cloud = (() => {
   const SYNC = {
     async books(prev, next) {
       const d = diffList(prev, next);
-      const rows = [...d.added, ...d.changed].map(({ x, i }) => ({ id: x.id, title: x.title, author: x.author || '', link: x.link || '', color: x.color || 'navy', position: i }));
+      const saved = [...d.added, ...d.changed];
+      const rows = saved.map(({ x, i }) => ({ id: x.id, title: x.title, author: x.author || '', buy_link: x.buy || '', color: x.color || 'navy', position: i }));
       if (rows.length) await q(sb.from('books').upsert(rows));
+      // o PDF fica numa tabela à parte, trancada para o plano gratuito
+      const withPdf = saved.filter(({ x }) => x.link).map(({ x }) => ({ book_id: x.id, link: x.link }));
+      const noPdf = saved.filter(({ x }) => !x.link).map(({ x }) => x.id);
+      if (withPdf.length) await q(sb.from('book_pdfs').upsert(withPdf));
+      if (noPdf.length) await q(sb.from('book_pdfs').delete().in('book_id', noPdf));
       if (d.removed.length) await q(sb.from('books').delete().in('id', d.removed.map((x) => x.id)));
     },
     async announcements(prev, next) {
@@ -386,8 +395,9 @@ const Cloud = (() => {
   const members = async () => q(sb.rpc('lista_membros'));
   const allow = async (email) => q(sb.from('allowed_emails').insert({ email: email.toLowerCase().trim() }));
   const disallow = async (email) => q(sb.from('allowed_emails').delete().eq('email', email));
+  const setPlan = async (email, plano) => q(sb.rpc('definir_plano', { p_email: email, p_plano: plano }));
 
-  // Materiais e PDFs: arquivos num bucket privado (só quem está logado baixa; só admin envia).
+  // Materiais e PDFs: arquivos num bucket privado (só quem tem o Hub completo baixa; só admin envia).
   const materials = async () => q(sb.from('materials').select('*').order('created_at', { ascending: false }));
   async function addMaterial(file, meta) {
     const id = 'm' + Date.now().toString(36);
@@ -415,7 +425,7 @@ const Cloud = (() => {
   }
 
   return {
-    enabled, start, signOut, refreshShared, attend, members, allow, disallow, askAssistant,
+    enabled, start, signOut, refreshShared, attend, members, allow, disallow, askAssistant, setPlan,
     materials, addMaterial, removeMaterial, materialUrl,
     userId: () => user?.id || null,
     email: () => user?.email || '',

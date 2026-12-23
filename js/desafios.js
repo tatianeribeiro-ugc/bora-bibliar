@@ -268,7 +268,9 @@ const Game = (() => {
       </div>
       <div class="prize">
         <span class="prize-ico">🎁</span>
-        <p><strong>Premiação mensal:</strong> o 1º lugar do ranking do mês ganha um prêmio. E todo mundo que está no ranking do mês participa de <strong>1 sorteio</strong>, menos o 1º lugar, que já foi premiado. O ranking recomeça todo dia 1º. Cada XP conta!</p>
+        ${hasFull()
+          ? '<p><strong>Premiação mensal:</strong> o 1º lugar do ranking do mês ganha um prêmio. E todo mundo que está no ranking do mês participa de <strong>1 sorteio</strong>, menos o 1º lugar, que já foi premiado. O ranking recomeça todo dia 1º. Cada XP conta!</p>'
+          : '<p><strong>Premiação mensal: em breve! 👀</strong> O ranking recomeça todo dia 1º. Vai juntando XP, que quando os prêmios chegarem você já sai na frente!</p>'}
       </div>`;
   }
 
@@ -317,7 +319,7 @@ const Game = (() => {
     const filters = [['todos', 'todos'], ...Object.entries(DIFFICULTY).map(([k, v]) => [k, v.label]), ['feitos', 'concluídos']];
     return `
       <div class="card intro">
-        <p>Tudo que você faz no Hub soma <strong>XP</strong> (pontos): devocionais, vídeos assistidos, livros e materiais lidos, jogos e quiz… No final desta página você encontra o <strong>ranking</strong>, e todo mês tem <strong>premiação para o 1º lugar + 1 sorteio</strong>. Então participe sempre que puder e estude muitooooo a Bíblia. Boa sorte! 🙏</p>
+        <p>Tudo que você faz no Hub soma <strong>XP</strong> (pontos): devocionais, vídeos assistidos, livros e materiais lidos, jogos e quiz… No final desta página você encontra o <strong>ranking</strong>${hasFull() ? ', e todo mês tem <strong>premiação para o 1º lugar + 1 sorteio</strong>' : ' (e a premiação mensal vem aí 👀)'}. Então participe sempre que puder e estude muitooooo a Bíblia. Boa sorte! 🙏</p>
         <div class="xp-rules">
           <span>📖 devocional <b>+${XP_RULES.devocional}</b></span>
           ${Object.values(DIFFICULTY).map((d) => `<span>🎯 desafio ${d.label} <b>+${d.xp}</b></span>`).join('')}

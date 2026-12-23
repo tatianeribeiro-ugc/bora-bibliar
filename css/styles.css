@@ -70,6 +70,13 @@ button, input, textarea { font: inherit; color: inherit; }
 .nav-item.active .ico { color: var(--navy); }
 .nav-item:focus-visible, .btn:focus-visible, .icon-btn:focus-visible, .shortcut:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .nav-sep { border: 0; border-top: 1px solid rgba(255, 255, 255, .14); margin: 14px 0 4px; }
+/* Hub completo: item com cadeado (plano gratuito) */
+.nav-item.locked { color: #CFC6E6; }
+.nav-lock { margin-left: auto; display: inline-flex; opacity: .8; }
+.nav-lock .ico { color: inherit; }
+.locked-face { width: 88px; height: 88px; object-fit: contain; }
+.pill.pill-lock { background: var(--navy); color: #fff; }
+.locked-soon { margin: 6px 0 0; font-weight: 700; color: var(--navy); }
 
 .me {
   display: flex; align-items: center; gap: 12px;

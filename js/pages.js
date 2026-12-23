@@ -9,6 +9,27 @@ const NAV = [
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// ---------- Planos: gratuito x Hub completo ----------
+// Página com `plano: 'completo'` aparece no menu com cadeado para quem está no gratuito, e abre a vitrine abaixo.
+// O conteúdo pago também é trancado no banco (supabase/planos.sql); aqui é só a parte visual.
+const hasFull = () => {
+  const p = Store.get('profile') || {};
+  return !Store.isCloud() || p.role === 'admin' || p.plano === 'completo';
+};
+const isLocked = (id) => PAGES[id]?.plano === 'completo' && !hasFull();
+
+function lockedCard({ title, text, bullets = [], face = 'piscadinha' }) {
+  return `<div class="card soon2 locked">
+    <img class="locked-face" src="./img/tatinha/${face}.webp" alt="" width="88" height="88" aria-hidden="true">
+    <span class="pill pill-lock">${icon('lock', 14)} Hub completo</span>
+    <h2 class="soon2-title">${title}</h2>
+    <p class="soon2-text">${text}</p>
+    ${bullets.length ? `<ul class="features">${bullets.map((b) => `<li>${b}</li>`).join('')}</ul>` : ''}
+    <p class="locked-soon">Chega em breve! Fica de olho 👀</p>
+  </div>`;
+}
+const lockedPage = (id) => lockedCard({ title: `${PAGES[id].label} faz parte do Hub completo`, ...PAGES[id].teaser });
+
 // Tela "em construção" para módulos que ainda vão ganhar vida.
 function comingSoon(intro, features) {
   return () => `
@@ -51,8 +72,8 @@ const PAGES = {
         <div class="shortcuts">
           ${shortcuts.map((id) => `
             <a class="shortcut" href="#/${id}">
-              <span class="shortcut-ico">${icon(PAGES[id].icon, 22)}</span>
-              <span><strong>${PAGES[id].label}</strong><small>${PAGES[id].sub}</small></span>
+              <span class="shortcut-ico">${icon(isLocked(id) ? 'lock' : PAGES[id].icon, 22)}</span>
+              <span><strong>${PAGES[id].label}</strong><small>${isLocked(id) ? 'no Hub completo · em breve' : PAGES[id].sub}</small></span>
             </a>`).join('')}
         </div>`;
     },
@@ -60,13 +81,17 @@ const PAGES = {
 
   calendario: { label: 'Calendário bíblico', icon: 'calendar', sub: 'datas, festas e seus compromissos de fé',
     render: comingSoon('Um calendário pra organizar sua caminhada.', ['Datas importantes do ano cristão', 'Seus encontros e estudos marcados', 'Lembretes de devocional e leitura']) },
-  plano: { label: 'Plano de estudos', icon: 'bookOpen', sub: 'trilhas de estudo com progresso',
+  plano: { label: 'Plano de estudos', icon: 'bookOpen', sub: 'trilhas de estudo com progresso', plano: 'completo',
+    teaser: { face: 'dica', text: 'Videoaulas sobre temas bíblicos, organizadas em trilhas pra você estudar no seu ritmo. E cada aula assistida soma XP!',
+      bullets: ['Aulas gravadas sobre temas bíblicos', 'Trilhas de estudo com o seu progresso', 'Materiais de apoio pra cada aula'] },
     render: comingSoon('Estudos organizados em séries e lições.', ['Séries temáticas com lições', 'Vídeos, textos e perguntas de reflexão', 'Progresso por lição + XP ao concluir']) },
   devocional: { label: 'Meu devocional', icon: 'notebookPen', sub: 'seu momento diário',
     render: comingSoon('Seu caderno de devocional diário.', ['Reflexão do dia', 'Campo pra escrever o que Deus falou com você', 'Histórico e sequência de dias']) },
   biblioteca: { label: 'Biblioteca', icon: 'library', sub: 'livros pra ler e reler',
     render: comingSoon('Sua estante de livros cristãos.', ['Status: quero ler · lendo · lido', 'Anotações e citações favoritas', 'Clube do livro com a comunidade']) },
-  materiais: { label: 'Materiais e PDFs', icon: 'fileText', sub: 'apostilas, mapas e recursos',
+  materiais: { label: 'Materiais e PDFs', icon: 'fileText', sub: 'apostilas, mapas e recursos', plano: 'completo',
+    teaser: { face: 'biblia', text: 'Apostilas, mapas, linhas do tempo e recursos pra aprofundar seus estudos, tudo num lugar só pra baixar quando quiser.',
+      bullets: ['Apostilas e estudos em PDF', 'Mapas e linhas do tempo bíblicas', 'Materiais ligados às videoaulas'] },
     render: comingSoon('Todos os materiais num lugar só.', ['Upload e download de PDFs', 'Organização por tema', 'Materiais ligados aos estudos']) },
 
   jogos: { label: 'Jogos & Quiz', icon: 'gamepad', sub: 'aprender brincando',

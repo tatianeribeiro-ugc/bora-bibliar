@@ -57,8 +57,9 @@ const Library = (() => {
   // ---------- abas ----------
   function tabs() {
     const t = [['estante', '📚 biblioteca'], ['leitura', '✍️ minha leitura'], ['resenhas', '⭐ resenhas públicas']];
+    const lock = (k) => (k !== 'estante' && !hasFull() ? ' 🔒' : '');
     return `<div class="tabs" role="tablist">${t.map(([k, label]) =>
-      `<button class="tab ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-tab="${k}">${label}</button>`).join('')}</div>`;
+      `<button class="tab ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-tab="${k}">${label}${lock(k)}</button>`).join('')}</div>`;
   }
 
   function shelfHtml() {
@@ -90,7 +91,7 @@ const Library = (() => {
             </button></div>`;
           }).join('')}
         </div>
-        <p class="shelf-hint">${editMode ? '✏️ toque num livro pra editar' : 'toque numa lombada pra abrir o livro 👆'}</p>
+        <p class="shelf-hint">${editMode ? '✏️ toque num livro pra editar' : hasFull() ? 'toque numa lombada pra abrir o livro 👆' : 'toque numa lombada pra ver onde comprar 🛒'}</p>
       </div>`;
   }
 
@@ -168,7 +169,13 @@ const Library = (() => {
   }
 
   function render() {
-    const body = tab === 'leitura' ? readingHtml() : tab === 'resenhas' ? reviewsHtml() : shelfHtml();
+    const locked = tab !== 'estante' && !hasFull();
+    const body = locked ? lockedCard({
+      face: 'biblia',
+      title: 'Leia os livros aqui mesmo, no Hub completo',
+      text: 'No Hub completo você lê os livros da estante direto aqui, acompanha sua leitura e troca resenhas com a comunidade.',
+      bullets: ['Livros em PDF pra ler no Hub', 'Minha leitura: status, notas e XP por livro concluído', 'Resenhas públicas pra curtir e comentar'],
+    }) : tab === 'leitura' ? readingHtml() : tab === 'resenhas' ? reviewsHtml() : shelfHtml();
     return `${tabs()}<div class="tab-body">${body}</div>`;
   }
 
@@ -196,10 +203,10 @@ const Library = (() => {
   function syncForm() {
     const f = dlg.querySelector('form');
     if (!f) return;
-    ['title', 'author', 'link'].forEach((n) => { form[n] = f.elements[n].value; });
+    ['title', 'author', 'link', 'buy'].forEach((n) => { form[n] = f.elements[n].value; });
   }
   function openForm(b) {
-    form = { id: b?.id || null, title: b?.title || '', author: b?.author || '', link: b?.link || '', color: b?.color || 'navy' };
+    form = { id: b?.id || null, title: b?.title || '', author: b?.author || '', link: b?.link || '', buy: b?.buy || '', color: b?.color || 'navy' };
     ensureDlg();
     drawForm();
     if (!dlg.open) dlg.showModal();
@@ -214,7 +221,9 @@ const Library = (() => {
       <label class="fld">Autor(a)<input name="author" value="${esc(f.author)}" maxlength="60" placeholder="Ex.: John Bunyan" /></label>
       <label class="fld"><span>Link do PDF no Drive <small>(pode colocar depois)</small></span>
         <input type="url" name="link" value="${esc(f.link)}" placeholder="https://drive.google.com/..." /></label>
-      <p class="fld-help">No Drive: botão direito no PDF → Compartilhar → “Qualquer pessoa com o link” → Copiar link.</p>
+      <p class="fld-help">No Drive: botão direito no PDF → Compartilhar → “Qualquer pessoa com o link” → Copiar link. 🔒 Só quem tem o Hub completo vê o PDF.</p>
+      <label class="fld"><span>Link de compra <small>(o que o plano gratuito vê)</small></span>
+        <input type="url" name="buy" value="${esc(f.buy)}" placeholder="https://www.amazon.com.br/..." /></label>
       <div class="fld"><span>Cor da lombada</span>
         <div class="swatches big">${Object.entries(SPINES).map(([k, c]) =>
           `<button type="button" class="swatch ${f.color === k ? 'sel' : ''}" data-bcolor="${k}" aria-pressed="${f.color === k}" aria-label="${c.label}" style="--sw:${c.bg}"></button>`).join('')}</div>
@@ -235,7 +244,9 @@ const Library = (() => {
     if (!title) return err('Dê o título do livro.', 'title');
     const link = form.link.trim();
     if (link && !safeLink(link)) return err('O link precisa começar com https://', 'link');
-    const item = { id: form.id || uid(), title, author: form.author.trim(), link, color: form.color };
+    const buy = form.buy.trim();
+    if (buy && !safeLink(buy)) return err('O link de compra precisa começar com https://', 'buy');
+    const item = { id: form.id || uid(), title, author: form.author.trim(), link, buy, color: form.color };
     const list = books();
     const i = list.findIndex((b) => b.id === item.id);
     if (i >= 0) list[i] = item; else list.push(item);
@@ -258,6 +269,12 @@ const Library = (() => {
     if (sp) {
       const b = bookOf(sp.dataset.spine);
       if (editMode) return openForm(b);
+      if (!hasFull()) {
+        // gratuito: a estante é sugestão de leitura, com o link de compra
+        if (!safeLink(b.buy)) { toast('O link de compra deste livro chega em breve! 🛒'); return; }
+        window.open(b.buy, '_blank', 'noopener');
+        return;
+      }
       if (!safeLink(b.link)) { toast('O PDF deste livro chega em breve! 📚'); return; }
       window.open(b.link, '_blank', 'noopener');
       if (!reading()[b.id]) { setStatus(b.id, 'lendo'); refreshContent(); toast('Boa leitura! Marcamos como “lendo” 📖'); }

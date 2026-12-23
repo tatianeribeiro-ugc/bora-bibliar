@@ -149,6 +149,9 @@ const Assistant = (() => {
 
 PAGES.assistente = {
   label: 'Tatinha IA', icon: 'sparkle', sub: 'Sua assistente virtual personalizada: tire suas dúvidas sobre a Bíblia, a vida cristã e organize sua rotina com Deus',
-  adminOnly: true, // modo teste: some do menu para quem não é administração
+  plano: 'completo', // no gratuito aparece com cadeado; a função "assistente" também confere no servidor
+  teaser: { face: 'coracao', title: 'Conheça a Tatinha IA, sua assistente virtual personalizada',
+    text: 'Uma amiga que pensa junto com você: tira dúvidas sobre a Bíblia, traz o contexto histórico, ajuda a montar seu plano de leitura e a organizar sua rotina com Deus. Tudo com o jeitinho do Bora Bibliar!',
+    bullets: ['Dúvidas bíblicas e contexto histórico', 'Plano de leitura e rotina devocional do seu jeito', 'Ajuda pra preparar estudos, reflexões e orações'] },
   render: Assistant.render, afterRender: Assistant.afterRender, onClick: Assistant.onClick, onSubmit: Assistant.onSubmit,
 };
