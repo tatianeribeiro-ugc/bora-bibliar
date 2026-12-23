@@ -1,4 +1,5 @@
-// Agenda: o caderno do dia. Mostra os compromissos do Calendário (sem cadastrar duas vezes)
+// Agenda: abas dia a dia (aqui), leitura, oração e jejum (rotina.js).
+// Dia a dia: o caderno do dia. Mostra os compromissos do Calendário (sem cadastrar duas vezes)
 // e dá espaço livre para escrever, com a checklist do dia na coluna ao lado.
 // Dados: Store 'agenda' (pessoal) { 'AAAA-MM-DD': { notes, checklist, nota } }.
 // (postits e reminders são de uma versão antiga: não aparecem mais, mas o que já existia fica guardado.)
@@ -74,7 +75,14 @@ const Agenda = (() => {
     return rows;
   }
 
-  function render() {
+  // ---------- abas: dia a dia · leitura · oração · jejum ----------
+  const TABS = [['dia', '📅 dia a dia'], ['leitura', '📖 leitura'], ['oracao', '🙏 oração'], ['jejum', '🍞 jejum']];
+  let tab = 'dia';
+  const tabsHtml = () => `<div class="tabs ag-tabs" role="tablist">${TABS.map(([k, label]) =>
+    `<button class="tab ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-ag-tab="${k}">${label}</button>`).join('')}</div>`;
+  const render = () => tabsHtml() + (tab === 'dia' ? renderDia() : Rotina.render(tab));
+
+  function renderDia() {
     day ||= Cal.todayKey();
     const d = get(day);
     const isToday = day === Cal.todayKey();
@@ -135,6 +143,9 @@ const Agenda = (() => {
   function go(k) { flush(); day = k; redraw(); }
 
   function onClick(e) {
+    const tb = e.target.closest('[data-ag-tab]');
+    if (tb) { flush(); tab = tb.dataset.agTab; redraw(); document.querySelector(`[data-ag-tab="${tab}"]`)?.focus(); return; }
+    if (tab !== 'dia') return Rotina.onClick(e, tab);
     const chk = e.target.closest('[data-ag-check]');
     if (chk) {
       change((d) => { const it = d[chk.dataset.agCheck].find((x) => x.id === chk.dataset.id); if (it) it.done = chk.checked; });
@@ -174,6 +185,7 @@ const Agenda = (() => {
     put(k, d);
   }
   function onInput(e) {
+    if (tab !== 'dia') return Rotina.onInput(e);
     const t = e.target;
     if (t.id !== 'agNotes' && !t.dataset.agFill) return;
     pending ||= { k: day, fills: {} };
@@ -184,6 +196,7 @@ const Agenda = (() => {
   }
 
   function onSubmit(e) {
+    if (tab !== 'dia') return Rotina.onSubmit(e, tab);
     const list = e.target.dataset?.agForm;
     if (!list) return;
     e.preventDefault();
@@ -206,6 +219,6 @@ const Agenda = (() => {
 })();
 
 PAGES.agenda = {
-  label: 'Agenda', icon: 'pencil', sub: 'seu caderno do dia: anotações e checklist',
+  label: 'Agenda', icon: 'pencil', sub: 'seu dia a dia, plano de leitura, oração e jejum',
   render: Agenda.render, onClick: Agenda.onClick, onInput: Agenda.onInput, onSubmit: Agenda.onSubmit, onEnter: Agenda.onEnter,
 };

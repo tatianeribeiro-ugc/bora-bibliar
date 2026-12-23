@@ -1,5 +1,5 @@
 // Ao publicar uma nova versão: aumente APP_VERSION aqui E a constante VERSION em sw.js.
-const APP_VERSION = '0.22.0';
+const APP_VERSION = '0.23.0';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -110,11 +110,11 @@ async function onImport(e) {
   if (!file) return;
   try {
     if (Store.isCloud()) {
-      // online: traz só os dados pessoais do backup (devocionais, agenda, desafios, leitura, XP) pra sua conta
+      // online: traz só os dados pessoais do backup (devocionais, agenda, leitura, oração, jejum, desafios, XP) pra sua conta
       const parsed = JSON.parse(await file.text());
       if (parsed.app !== 'bora-bibliar' || !parsed.data) throw new Error('Arquivo não é um backup do Bora Bibliar.');
       if (!confirm('Trazer os dados deste backup pra sua conta? Devocionais, agenda, desafios, leitura e XP serão substituídos pelos do arquivo.')) return;
-      ['devotionals', 'devoPlan', 'events', 'tags', 'challenges', 'bibleBooks', 'reading', 'xp', 'agenda'].forEach((k) => { if (parsed.data[k]) Store.set(k, parsed.data[k]); });
+      ['devotionals', 'devoPlan', 'events', 'tags', 'challenges', 'bibleBooks', 'reading', 'xp', 'agenda', 'leitura', 'oracao', 'jejum'].forEach((k) => { if (parsed.data[k]) Store.set(k, parsed.data[k]); });
       const name = parsed.data.profile?.name;
       if (name && !Store.get('profile').name) Store.set('profile', { ...Store.get('profile'), name });
     } else {

@@ -6,7 +6,24 @@
 const XP_RULES = {
   devocional: 10, // por devocional concluído (ver devocional.js)
   livro: 30, // por livro da Biblioteca marcado como concluído (ver biblioteca.js)
+  // Agenda → Leitura, Oração e Jejum (ver rotina.js)
+  leituraDia: 2, // por dia do plano de leitura marcado como lido
+  leituraLivro: 10, // por livro da Bíblia terminado dentro do plano
+  leituraBiblia: 100, // por terminar o plano inteiro (a Bíblia toda)
+  oracaoDia: 2, // por dia em que marcou "orei hoje"
+  pedidoRespondido: 5, // por pedido de oração marcado como respondido
+  jejum: 10, // por jejum registrado
 };
+
+// Metas de constância: o XP entra sozinho quando a meta da semana (domingo a sábado) ou do mês é batida.
+const METAS = [
+  { id: 'oracao-sem', area: 'oracao', periodo: 'semana', alvo: 5, xp: 15, emoji: '🙏', titulo: 'Orar em 5 dias da semana' },
+  { id: 'oracao-mes', area: 'oracao', periodo: 'mes', alvo: 20, xp: 50, emoji: '🙏', titulo: 'Orar em 20 dias do mês' },
+  { id: 'leitura-sem', area: 'leitura', periodo: 'semana', alvo: 6, xp: 15, emoji: '📖', titulo: 'Ler a Bíblia em 6 dias da semana' },
+  { id: 'leitura-mes', area: 'leitura', periodo: 'mes', alvo: 24, xp: 50, emoji: '📖', titulo: 'Ler a Bíblia em 24 dias do mês' },
+  { id: 'jejum-sem', area: 'jejum', periodo: 'semana', alvo: 1, xp: 15, emoji: '🍞', titulo: '1 jejum na semana' },
+  { id: 'jejum-mes', area: 'jejum', periodo: 'mes', alvo: 4, xp: 50, emoji: '🍞', titulo: '4 jejuns no mês' },
+];
 
 const DIFFICULTY = {
   facil: { label: 'fácil', xp: 50 },
@@ -78,7 +95,7 @@ const CHALLENGES = [
   { id: 'evangelizando', diff: 'dificil', cat: 'Missão', title: 'Evangelizando', desc: 'Compartilhe o evangelho com alguém que ainda não conhece Jesus.' },
   { id: 'trabalhando-igreja', diff: 'dificil', cat: 'Igreja', title: 'Trabalhando na igreja', desc: 'Sirva em um ministério da sua igreja.' },
 
-  { id: 'biblia-1-ano', diff: 'lendario', cat: 'Leitura', title: 'Bíblia em 1 ano', desc: 'Leia a Bíblia inteira em até um ano. De Gênesis a Apocalipse!' },
+  { id: 'biblia-1-ano', diff: 'lendario', cat: 'Leitura', title: 'Bíblia em 1 ano', desc: 'Leia a Bíblia inteira em até um ano, com um plano de leitura da Agenda. De Gênesis a Apocalipse!', goal: (s) => [s.bibliaUmAno, 1] },
   { id: '100-dias', diff: 'lendario', cat: 'Devocional', title: '100 dias de constância', desc: 'Cem dias de devocional sem pular. Lendário mesmo.', goal: (s) => [s.bestStreak, 100] },
   { id: 'discipulado', diff: 'lendario', cat: 'Comunidade', title: 'Discipulado', desc: 'Seja discipulado(a) ou discipule alguém do começo ao fim.' },
 ];
@@ -119,7 +136,13 @@ const Game = (() => {
     const p = Store.get('profile');
     const books = Object.keys(Store.get('bibleBooks') || {});
     const annIds = new Set((Store.get('announcements') || []).map((a) => a.id));
+    // plano de leitura da Agenda terminado em até 1 ano (contando do início ao último dia marcado)
+    const lt = Store.get('leitura') || {};
+    const planoAtualOk = lt.plan && Object.keys(lt.feitos || {}).length >= lt.plan.dias
+      && (dateOf(Object.values(lt.feitos).sort().pop()) - dateOf(lt.plan.inicio)) / 86400000 <= 366;
+    const bibliaUmAno = (lt.concluidos || []).filter((c) => (dateOf(c.fim) - dateOf(c.inicio)) / 86400000 <= 366).length + (planoAtualOk ? 1 : 0);
     return {
+      bibliaUmAno,
       encontros: Object.keys(Store.get('attendance') || {}).filter((id) => annIds.has(id)).length,
       bibleBooks: books.length,
       booksRead: typeof Library !== 'undefined' ? Library.booksRead() : 0,
@@ -324,12 +347,29 @@ const Game = (() => {
           <span>📖 devocional <b>+${XP_RULES.devocional}</b></span>
           ${Object.values(DIFFICULTY).map((d) => `<span>🎯 desafio ${d.label} <b>+${d.xp}</b></span>`).join('')}
           <span>📚 livro concluído <b>+${XP_RULES.livro}</b></span>
+          <span>📖 dia de leitura da Bíblia <b>+${XP_RULES.leituraDia}</b></span>
+          <span>📜 livro da Bíblia terminado <b>+${XP_RULES.leituraLivro}</b></span>
+          <span>🙏 dia de oração <b>+${XP_RULES.oracaoDia}</b></span>
+          <span>✨ oração respondida <b>+${XP_RULES.pedidoRespondido}</b></span>
+          <span>🍞 jejum <b>+${XP_RULES.jejum}</b></span>
           <span>🎮 acerto nos jogos <b>+${XP_SOON.quiz.facil}</b> a <b>+${XP_SOON.quiz.dificil}</b></span>
           <span class="soon-rule">🎬 vídeo aulas <b>em breve</b></span>
         </div>
       </div>
 
       ${levelCard()}
+
+      <div class="section-row"><h3 class="section-title">metas de constância</h3><a class="btn-link sm" href="#/agenda">abrir a Agenda</a></div>
+      <p class="muted metas-help">Marque sua leitura, suas orações e seus jejuns na Agenda. Bateu a meta, o XP entra sozinho. A semana vai de domingo a sábado.</p>
+      <div class="metas">
+        ${Metas.atual().map((m) => `
+          <div class="meta ${m.ok ? 'ok' : ''}">
+            <div class="meta-top"><span>${m.emoji} ${m.periodo === 'semana' ? 'esta semana' : 'este mês'}</span><b>+${m.xp} XP</b></div>
+            <strong>${m.ok ? '✅ ' : ''}${m.titulo}</strong>
+            <div class="ch-prog" aria-hidden="true"><i style="width:${Math.round((m.n / m.alvo) * 100)}%"></i></div>
+            <small>${m.ok ? 'meta batida! 🎉' : `${m.n} de ${m.alvo}`}</small>
+          </div>`).join('')}
+      </div>
 
       <h3 class="section-title">suas medalhas</h3>
       <div class="medals">

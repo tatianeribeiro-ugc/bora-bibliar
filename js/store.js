@@ -15,6 +15,9 @@ const Store = (() => {
     devotionals: {}, // { 'AAAA-MM-DD': { ref, resumo, ..., done } }
     devoPlan: null, // plano de 30 dias { start: 'AAAA-MM-DD' } (começa no 1º acesso)
     agenda: {}, // caderno do dia { 'AAAA-MM-DD': { notes, postits: [{ id, text, color }], reminders: [{ id, time, text, done }], checklist: [{ id, text, done }] } }
+    leitura: null, // plano de leitura da Bíblia (Agenda → Leitura) { plan, feitos, concluidos }
+    oracao: { rotina: [], log: {}, pedidos: [] }, // Agenda → Oração
+    jejum: [], // Agenda → Jejum [{ id, data, horas, tipo, motivo }]
     events: [], // compromissos pessoais { id, date, time, title, notes, tagId }
     tags: [ // etiquetas pessoais, editáveis
       { id: 't-devocional', name: 'Devocional', color: 'gold' },
