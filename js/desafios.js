@@ -73,7 +73,7 @@ const CHALLENGES = [
   { id: 'primeiro-encontro', diff: 'facil', cat: 'Encontros', title: 'Primeiro encontro ao vivo', desc: 'Participe de um encontro ao vivo e confirme sua presença com a palavra-chave do vídeo, no Calendário Bíblico.', goal: (s) => [s.encontros, 1] },
   { id: 'primeiro-livro', diff: 'facil', cat: 'Biblioteca', title: 'Primeiro livro', desc: 'Termine seu primeiro livro da Biblioteca e marque “concluído” em Minha leitura.', goal: (s) => [s.booksRead, 1] },
   { id: 'versiculo-decorado', diff: 'facil', cat: 'Palavra', title: 'Versículo decorado', desc: 'Decore um versículo e recite pra alguém. “Escondi a tua palavra no meu coração.”' },
-  { id: 'primeira-aula', diff: 'facil', cat: 'Estudos', title: 'Primeira aula', desc: 'Assista à sua primeira aula do plano de estudos.' },
+  { id: 'primeira-aula', diff: 'facil', cat: 'Estudos', title: 'Primeira aula', desc: 'Assista à sua primeira aula do plano de estudos.', goal: (s) => [s.aulas, 1] },
   { id: '1-livro-biblia', diff: 'facil', cat: 'Leitura', title: '1 livro da Bíblia', desc: 'Leia um livro da Bíblia inteiro e marque na lista de livros lidos.', goal: (s) => [s.bibleBooks, 1] },
   { id: 'membro-igreja', diff: 'facil', cat: 'Igreja', title: 'Membro da igreja', desc: 'Seja membro de uma igreja local. Ninguém caminha sozinho.' },
 
@@ -84,7 +84,7 @@ const CHALLENGES = [
   { id: 'proverbios', diff: 'medio', cat: 'Leitura', title: 'Provérbios em 31 dias', desc: 'Um capítulo de Provérbios por dia, durante um mês.' },
   { id: 'compartilhe', diff: 'medio', cat: 'Comunidade', title: 'Compartilhe a Palavra', desc: 'Conte pra 3 pessoas algo que Deus te falou no devocional.' },
   { id: '3-versiculos', diff: 'medio', cat: 'Palavra', title: '3 versículos decorados', desc: 'Decore três versículos. A Palavra guardada vem à memória na hora certa.' },
-  { id: '3-aulas', diff: 'medio', cat: 'Estudos', title: '3 aulas assistidas', desc: 'Assista a três aulas do plano de estudos.' },
+  { id: '3-aulas', diff: 'medio', cat: 'Estudos', title: '3 aulas assistidas', desc: 'Assista a três aulas do plano de estudos.', goal: (s) => [s.aulas, 3] },
   { id: '3-encontros', diff: 'medio', cat: 'Encontros', title: 'Presente em 3 encontros', desc: 'Participe de três encontros ao vivo e confirme cada presença com a palavra-chave do vídeo.', goal: (s) => [s.encontros, 3] },
 
   { id: '30-dias', diff: 'dificil', cat: 'Devocional', title: '30 dias de constância', desc: 'Um mês inteiro de devocional, sem pular nenhum dia.', goal: (s) => [s.bestStreak, 30] },
@@ -143,6 +143,7 @@ const Game = (() => {
     const bibliaUmAno = (lt.concluidos || []).filter((c) => (dateOf(c.fim) - dateOf(c.inicio)) / 86400000 <= 366).length + (planoAtualOk ? 1 : 0);
     return {
       bibliaUmAno,
+      aulas: Object.keys(Store.get('estudos') || {}).length,
       encontros: Object.keys(Store.get('attendance') || {}).filter((id) => annIds.has(id)).length,
       bibleBooks: books.length,
       booksRead: typeof Library !== 'undefined' ? Library.booksRead() : 0,
@@ -353,7 +354,7 @@ const Game = (() => {
           <span>✨ oração respondida <b>+${XP_RULES.pedidoRespondido}</b></span>
           <span>🍞 jejum <b>+${XP_RULES.jejum}</b></span>
           <span>🎮 acerto nos jogos <b>+${XP_SOON.quiz.facil}</b> a <b>+${XP_SOON.quiz.dificil}</b></span>
-          <span class="soon-rule">🎬 vídeo aulas <b>em breve</b></span>
+          ${hasFull() ? `<span>🎬 aula concluída <b>+${XP_SOON.aula}</b></span>` : '<span class="soon-rule">🎬 vídeo aulas <b>no Hub completo</b></span>'}
         </div>
       </div>
 

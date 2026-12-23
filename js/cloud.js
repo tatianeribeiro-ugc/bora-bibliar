@@ -5,7 +5,7 @@
 const Cloud = (() => {
   const cfg = window.BB_CONFIG || {};
   const enabled = !!(cfg.supabaseUrl && cfg.supabaseKey);
-  const PERSONAL = ['devotionals', 'devoPlan', 'events', 'tags', 'challenges', 'bibleBooks', 'reading', 'xp', 'agenda', 'leitura', 'oracao', 'jejum'];
+  const PERSONAL = ['devotionals', 'devoPlan', 'events', 'tags', 'challenges', 'bibleBooks', 'reading', 'xp', 'agenda', 'leitura', 'oracao', 'jejum', 'estudos'];
   const SHARED = ['books', 'announcements', 'encontroKeys', 'reviews', 'reviewLikes', 'wall', 'wallReacts', 'settings'];
   let sb = null;
   let user = null;
@@ -419,6 +419,19 @@ const Cloud = (() => {
   const materialUrl = async (path, downloadName) =>
     (await q(sb.storage.from('materiais').createSignedUrl(path, 600, downloadName ? { download: downloadName } : undefined))).signedUrl;
 
+  // Plano de estudos (supabase/estudos.sql): módulos e aulas. Só o Hub completo lê; só admin grava.
+  async function estudos() {
+    const [modulos, aulas] = await Promise.all([
+      q(sb.from('estudo_modulos').select('*').order('posicao')),
+      q(sb.from('estudo_aulas').select('*').order('posicao')),
+    ]);
+    return { modulos, aulas };
+  }
+  const saveModulos = async (rows) => q(sb.from('estudo_modulos').upsert(rows));
+  const delModulo = async (id) => q(sb.from('estudo_modulos').delete().eq('id', id));
+  const saveAulas = async (rows) => q(sb.from('estudo_aulas').upsert(rows));
+  const delAula = async (id) => q(sb.from('estudo_aulas').delete().eq('id', id));
+
   // Assistente com IA: a conversa vai para a função "assistente" no servidor (a chave da IA fica lá).
   async function askAssistant(body) {
     const { data, error } = await sb.functions.invoke('assistente', { body });
@@ -431,6 +444,7 @@ const Cloud = (() => {
   return {
     enabled, start, signOut, refreshShared, attend, members, allow, disallow, askAssistant, setPlan,
     materials, addMaterial, removeMaterial, materialUrl,
+    estudos, saveModulos, delModulo, saveAulas, delAula,
     userId: () => user?.id || null,
     email: () => user?.email || '',
     monthKey,

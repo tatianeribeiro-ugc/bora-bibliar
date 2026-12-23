@@ -1,8 +1,8 @@
 // Aumente VERSION a cada publicação (junto com APP_VERSION em js/app.js).
-const VERSION = 'bb-0.24.2';
+const VERSION = 'bb-0.25.0';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './icons/icon.svg', './css/styles.css',
-  './js/config.js', './js/icons.js', './js/store.js', './js/cloud.js', './js/pages.js', './js/desafios.js', './js/plano30.js', './js/devo-temas.js', './js/devocional.js', './js/calendario.js', './js/biblioteca.js', './js/comunidade.js', './js/embreve.js', './js/materiais.js', './js/jogos-dados.js', './js/jogos.js', './js/membros.js', './js/assistente.js', './js/biblia-dados.js', './js/rotina.js', './js/agenda.js', './js/app.js',
+  './js/config.js', './js/icons.js', './js/store.js', './js/cloud.js', './js/pages.js', './js/desafios.js', './js/plano30.js', './js/devo-temas.js', './js/devocional.js', './js/calendario.js', './js/biblioteca.js', './js/comunidade.js', './js/embreve.js', './js/materiais.js', './js/jogos-dados.js', './js/jogos.js', './js/membros.js', './js/assistente.js', './js/biblia-dados.js', './js/rotina.js', './js/estudos.js', './js/agenda.js', './js/app.js',
 ];
 
 self.addEventListener('install', (e) => {

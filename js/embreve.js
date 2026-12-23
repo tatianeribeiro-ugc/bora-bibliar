@@ -25,18 +25,7 @@ function soonTabs(state, list) {
     `<button class="tab ${state === k ? 'on' : ''}" role="tab" aria-selected="${state === k}" data-soontab="${k}">${label}</button>`).join('')}</div>`;
 }
 
-// ---------- Plano de estudos ----------
-PAGES.plano = {
-  ...PAGES.plano,
-  sub: 'vídeo aulas sobre temas bíblicos',
-  render: () => soonCard({
-    emoji: '🎬',
-    title: 'Estamos preparando as vídeo aulas!',
-    text: 'Em breve, aqui você vai encontrar <strong>aulas gravadas sobre temas bíblicos</strong>, organizadas em trilhas pra você estudar no seu ritmo. E o melhor: <strong>cada aula assistida soma XP</strong> pro seu nível e pro ranking do mês.',
-    bullets: ['Aulas gravadas sobre temas bíblicos', 'Trilhas de estudo com o seu progresso', 'Materiais complementares em “Materiais e PDFs”', 'Conta pros desafios de aulas (1ª aula, 3 aulas...)'],
-    chips: [`🎬 aula assistida <b>+${XP_SOON.aula} XP</b>`],
-  }),
-};
+// Plano de estudos: agora em js/estudos.js.
 
 // ---------- God Hour (encontros ao vivo) ----------
 // Usa os avisos do tipo "encontro" que a administração publica no Calendário.

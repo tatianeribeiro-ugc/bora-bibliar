@@ -83,7 +83,7 @@ const PAGES = {
     render: comingSoon('Um calendário pra organizar sua caminhada.', ['Datas importantes do ano cristão', 'Seus encontros e estudos marcados', 'Lembretes de devocional e leitura']) },
   plano: { label: 'Plano de estudos', icon: 'bookOpen', sub: 'trilhas de estudo com progresso', plano: 'completo',
     teaser: { face: 'dica', text: 'Videoaulas sobre temas bíblicos, organizadas em trilhas pra você estudar no seu ritmo. E cada aula assistida soma XP!',
-      bullets: ['Aulas gravadas sobre temas bíblicos', 'Trilhas de estudo com o seu progresso', 'Materiais de apoio pra cada aula'] },
+      bullets: ['Comece aqui: boas-vindas e como aproveitar o Hub', 'Fundamentos: o curso da base da fé, em módulos', 'Trilhas extras: livros da Bíblia, personagens e curiosidades', 'Seu progresso, materiais de apoio e XP em cada aula'] },
     render: comingSoon('Estudos organizados em séries e lições.', ['Séries temáticas com lições', 'Vídeos, textos e perguntas de reflexão', 'Progresso por lição + XP ao concluir']) },
   devocional: { label: 'Meu devocional', icon: 'notebookPen', sub: 'seu momento diário',
     render: comingSoon('Seu caderno de devocional diário.', ['Reflexão do dia', 'Campo pra escrever o que Deus falou com você', 'Histórico e sequência de dias']) },

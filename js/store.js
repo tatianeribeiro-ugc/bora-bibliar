@@ -17,6 +17,7 @@ const Store = (() => {
     agenda: {}, // caderno do dia { 'AAAA-MM-DD': { notes, postits: [{ id, text, color }], reminders: [{ id, time, text, done }], checklist: [{ id, text, done }] } }
     leitura: null, // plano de leitura da Bíblia (Agenda → Leitura) { plan, feitos, concluidos }
     oracao: { rotina: [], log: {}, pedidos: [] }, // Agenda → Oração
+    estudos: {}, // Plano de estudos: aulas concluídas { idDaAula: 'AAAA-MM-DD' }
     jejum: [], // Agenda → Jejum [{ id, data, horas, tipo, motivo }]
     events: [], // compromissos pessoais { id, date, time, title, notes, tagId }
     tags: [ // etiquetas pessoais, editáveis
