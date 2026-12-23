@@ -1,5 +1,5 @@
 // Ao publicar uma nova versão: aumente APP_VERSION aqui E a constante VERSION em sw.js.
-const APP_VERSION = '0.18.1';
+const APP_VERSION = '0.19.0';
 
 const $ = (sel) => document.querySelector(sel);
 

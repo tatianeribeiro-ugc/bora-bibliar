@@ -1,11 +1,11 @@
-// Assistente com IA: Ester (acolhedora) e Paulo (direto).
+// Assistente com IA: Tatinha IA, a assistente virtual personalizada (com o jeito da Tati).
 // A conversa fica só neste aparelho (localStorage). O servidor (função "assistente") recebe
 // as últimas mensagens, fala com a IA e devolve a resposta; ele guarda só a contagem do mês.
 
 const Assistant = (() => {
-  const STYLES = {
-    ester: { name: 'Ester', emoji: '🌷', desc: 'acolhedora e sensível', hello: 'Oi! Eu sou a Ester, a assistente do Bora Bibliar. Posso te ajudar com contexto histórico, dúvidas da Bíblia, sua rotina devocional e suas metas com Deus. Sobre o que vamos conversar hoje?' },
-    paulo: { name: 'Paulo', emoji: '📜', desc: 'simples e direto', hello: 'Olá! Sou o Paulo, assistente do Bora Bibliar. Pode mandar sua dúvida bíblica, pedir contexto histórico ou ajuda para organizar sua rotina e metas. Vamos lá?' },
+  const BOT = {
+    name: 'Tatinha IA',
+    hello: 'Oi! Eu sou a Tatinha IA, sua assistente virtual personalizada do Bora Bibliar. Pode me perguntar sobre a Bíblia, a vida cristã, ou pedir ajuda para organizar sua rotina com Deus. Por onde vamos começar? 💛',
   };
   const ERRORS = {
     limite: 'Você chegou ao limite de mensagens deste mês. No mês que vem o contador zera. 🙏',
@@ -21,8 +21,8 @@ const Assistant = (() => {
   const key = () => `boraBibliar:ia:${Cloud.userId() || 'local'}`;
 
   function load() {
-    try { return { style: 'ester', chats: { ester: [], paulo: [] }, usage: null, ...JSON.parse(localStorage.getItem(key()) || '{}') }; }
-    catch (e) { return { style: 'ester', chats: { ester: [], paulo: [] }, usage: null }; }
+    try { return { chat: [], usage: null, ...JSON.parse(localStorage.getItem(key()) || '{}') }; }
+    catch (e) { return { chat: [], usage: null }; }
   }
   function save(s) { try { localStorage.setItem(key(), JSON.stringify(s)); } catch (e) { /* sem espaço */ } }
 
@@ -42,38 +42,47 @@ const Assistant = (() => {
     return out.join('');
   }
 
+  // Carinhas da Tatinha (img/tatinha/*.webp): cada resposta escolhe uma pelo jeito da mensagem.
+  const faceImg = (name, cls = 'ia-face') => `<img class="${cls}" src="./img/tatinha/${name}.webp" alt="" width="40" height="40" aria-hidden="true">`;
+  function faceFor(m) {
+    if (m.error) return 'assustada';
+    const t = m.content;
+    if (/kkk/i.test(t)) return 'piscadinha';
+    if (/\b(orar|ore|oremos|vamos orar|oração|orações|amém)\b/i.test(t)) return 'ora';
+    if (/amei|❤|💛|🥰|💕|♥/.test(t)) return 'coracao';
+    if (/plano de leitura|devocional/i.test(t)) return 'biblia';
+    return 'dica';
+  }
+  const helloFace = () => (new Date().getMonth() === 11 ? 'natal' : 'oi');
+
   const isAdmin = () => Store.get('profile').role === 'admin';
 
   function render() {
     if (!Store.isCloud()) return `<div class="card"><p class="muted">O assistente funciona só com a conta online.</p></div>`;
     if (!isAdmin()) return `<div class="card"><p class="muted">${ERRORS.fechado}</p></div>`;
     const s = load();
-    const st = STYLES[s.style];
-    const chat = s.chats[s.style] || [];
+    const chat = s.chat;
     const usage = s.usage ? `<span class="ia-usage">${s.usage.usadas} de ${s.usage.limite} mensagens este mês</span>` : '';
     return `
       <div class="ia-top">
         <span class="pill">${icon('lock', 14)} modo teste · só a administração vê</span>
         ${usage}
       </div>
-      <div class="ia-styles" role="radiogroup" aria-label="Escolha o estilo do assistente">
-        ${Object.entries(STYLES).map(([id, x]) => `
-          <button class="ia-style ${s.style === id ? 'on' : ''}" role="radio" aria-checked="${s.style === id}" data-ia-style="${id}">
-            <span class="ia-avatar">${x.emoji}</span>
-            <span><strong>${x.name}</strong><small>${x.desc}</small></span>
-          </button>`).join('')}
-      </div>
 
       <div class="card ia-chat">
+        <div class="ia-head">
+          ${faceImg('biblia', 'ia-face lg')}
+          <div><strong>${BOT.name}</strong><small>sua assistente virtual personalizada</small></div>
+        </div>
         <div class="ia-msgs" id="iaMsgs" aria-live="polite">
-          <div class="ia-msg bot"><span class="ia-avatar sm">${st.emoji}</span><div class="ia-bubble">${format(st.hello)}</div></div>
+          <div class="ia-msg bot">${faceImg(helloFace())}<div class="ia-bubble">${format(BOT.hello)}</div></div>
           ${chat.map((m) => m.role === 'user'
             ? `<div class="ia-msg me"><div class="ia-bubble">${format(m.content)}</div></div>`
-            : `<div class="ia-msg bot ${m.error ? 'err' : ''}"><span class="ia-avatar sm">${st.emoji}</span><div class="ia-bubble">${format(m.content)}</div></div>`).join('')}
-          ${sending ? `<div class="ia-msg bot"><span class="ia-avatar sm">${st.emoji}</span><div class="ia-bubble ia-typing"><span></span><span></span><span></span></div></div>` : ''}
+            : `<div class="ia-msg bot ${m.error ? 'err' : ''}">${faceImg(faceFor(m))}<div class="ia-bubble">${format(m.content)}</div></div>`).join('')}
+          ${sending ? `<div class="ia-msg bot">${faceImg('pensando')}<div class="ia-bubble ia-typing"><span></span><span></span><span></span></div></div>` : ''}
         </div>
         <form class="ia-form" id="iaForm">
-          <textarea name="q" rows="2" maxlength="4000" placeholder="Escreva para ${st.name}…" ${sending ? 'disabled' : ''}></textarea>
+          <textarea name="q" rows="2" maxlength="4000" placeholder="Escreva para a ${BOT.name}…" ${sending ? 'disabled' : ''}></textarea>
           <button class="btn btn-navy" type="submit" ${sending ? 'disabled' : ''}>enviar ${icon('arrowRight', 16)}</button>
         </form>
         <div class="ia-foot">
@@ -96,12 +105,8 @@ const Assistant = (() => {
   }
 
   function onClick(e) {
-    const style = e.target.closest('[data-ia-style]');
-    if (style && !sending) {
-      const s = load(); s.style = style.dataset.iaStyle; save(s); refreshContent(); afterRender();
-    }
     if (e.target.closest('[data-ia-clear]') && !sending && confirm('Apagar esta conversa deste aparelho e começar uma nova?')) {
-      const s = load(); s.chats[s.style] = []; save(s); refreshContent(); afterRender();
+      const s = load(); s.chat = []; save(s); refreshContent(); afterRender();
     }
   }
 
@@ -112,25 +117,24 @@ const Assistant = (() => {
     if (!text || sending) return;
 
     const s = load();
-    const style = s.style;
-    s.chats[style] = [...(s.chats[style] || []), { role: 'user', content: text, at: new Date().toISOString() }];
+    s.chat = [...s.chat, { role: 'user', content: text, at: new Date().toISOString() }];
     save(s);
     sending = true;
     refreshContent(); afterRender();
 
     // mensagens de erro não vão para a IA
-    const history = s.chats[style].filter((m) => !m.error).map(({ role, content }) => ({ role, content }));
+    const history = s.chat.filter((m) => !m.error).map(({ role, content }) => ({ role, content }));
     let res;
-    try { res = await Cloud.askAssistant({ estilo: style, mensagens: history }); }
+    try { res = await Cloud.askAssistant({ mensagens: history }); }
     catch (err) { res = { erro: 'rede' }; }
 
     const s2 = load();
     if (res?.texto) {
-      s2.chats[style].push({ role: 'assistant', content: res.texto, at: new Date().toISOString() });
+      s2.chat.push({ role: 'assistant', content: res.texto, at: new Date().toISOString() });
       s2.usage = { usadas: res.usadas, limite: res.limite, month: Cloud.monthKey() };
     } else {
       const msg = ERRORS[res?.erro] || 'Algo deu errado. Tente de novo daqui a pouco.';
-      s2.chats[style].push({ role: 'assistant', content: msg, error: true, at: new Date().toISOString() });
+      s2.chat.push({ role: 'assistant', content: msg, error: true, at: new Date().toISOString() });
       if (res?.erro === 'limite') s2.usage = { usadas: res.usadas, limite: res.limite, month: Cloud.monthKey() };
     }
     // contador de outro mês não vale mais
@@ -144,7 +148,7 @@ const Assistant = (() => {
 })();
 
 PAGES.assistente = {
-  label: 'Assistente IA', icon: 'sparkle', sub: 'Ester e Paulo: tire dúvidas e organize sua rotina com Deus',
+  label: 'Tatinha IA', icon: 'sparkle', sub: 'Sua assistente virtual personalizada: tire suas dúvidas sobre a Bíblia, a vida cristã e organize sua rotina com Deus',
   adminOnly: true, // modo teste: some do menu para quem não é administração
   render: Assistant.render, afterRender: Assistant.afterRender, onClick: Assistant.onClick, onSubmit: Assistant.onSubmit,
 };
