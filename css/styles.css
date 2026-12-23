@@ -1169,3 +1169,24 @@ body.auth-open::after { display: none; }
 .meta.ok { border-color: #82AC26; background: #F6FBEE; }
 .rt-card .bar { background: #F1ECFB; }
 .rt-card .bar i { background: linear-gradient(90deg, #A08FD6, var(--navy)); }
+
+/* Meu devocional: planos por tema */
+.devo-care { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px dashed #F6D9A6; font-size: 12.5px; color: var(--ink-soft); line-height: 1.45; }
+.devo-pick { margin-bottom: 14px; }
+.dp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dp-padrao { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--gold-soft); margin: 12px 0 4px; }
+.dp-padrao > div { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.dp-padrao > div strong { color: var(--navy); }
+.dp-padrao > div small { color: var(--ink-soft); font-size: 12.5px; }
+.dp-padrao .dp-plan { flex: 0 0 auto; }
+.dp-emoji { font-size: 26px; }
+.dp-temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.dp-tema { display: grid; gap: 6px; align-content: start; padding: 10px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; }
+.dp-tema-h { margin: 0; font-weight: 700; color: var(--navy); font-size: 14.5px; }
+.dp-plan { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font: inherit; color: var(--ink); }
+.dp-plan strong { font-size: 13.5px; color: var(--ink); }
+.dp-plan small { font-size: 11.5px; color: var(--ink-soft); }
+.dp-plan:hover { border-color: var(--navy); }
+.dp-plan.on { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(79, 63, 132, .15); }
+.dp-plan.locked { opacity: .62; }
+@media (max-width: 560px) { .dp-padrao { flex-wrap: wrap; } }

@@ -393,7 +393,7 @@ const Cal = (() => {
       ${it.devo ? `
         <button class="day-item" data-devo-day="${k}">
           <span class="day-item-ico">${icon('bookOpen', 16)}</span>
-          <span class="day-item-txt"><small>${it.devoSug ? `💡 sugestão de devocional · dia ${Devo.suggestion(k).day} de 30` : 'leitura do devocional'}</small><strong>${esc(it.devo)}</strong>${it.devoSug ? `<span class="d-notes">${esc(Devo.suggestion(k).tema)}</span>` : ''}</span>
+          <span class="day-item-txt"><small>${it.devoSug ? `💡 sugestão de devocional · ${esc(Devo.suggestion(k).plano)} · dia ${Devo.suggestion(k).day} de ${Devo.suggestion(k).total}` : 'leitura do devocional'}</small><strong>${esc(it.devo)}</strong>${it.devoSug ? `<span class="d-notes">${esc(Devo.suggestion(k).tema)}</span>` : ''}</span>
           ${icon('chevronRight', 16)}
         </button>` : ''}
       ${it.evs.map((ev) => `

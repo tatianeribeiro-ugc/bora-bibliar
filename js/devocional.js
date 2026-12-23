@@ -41,15 +41,26 @@ const Devo = (() => {
     a[k] = { ...a[k], ...patch };
     Store.set('devotionals', a);
   }
-  // ---------- plano de 30 dias (sugestão que começa no dia em que a pessoa entra no Hub) ----------
+  // ---------- plano ativo: padrão de 30 dias (começa no 1º acesso) ou um plano por tema ----------
+  // Store 'devoPlan' = { id: 'padrao30' | id de PLANOS_TEMA, start: 'AAAA-MM-DD' }
   function ensurePlan() {
-    if (!Store.get('devoPlan')?.start) Store.set('devoPlan', { start: todayKey() });
+    if (!Store.get('devoPlan')?.start) Store.set('devoPlan', { id: 'padrao30', start: todayKey() });
   }
-  function suggestion(k) {
+  const activePlan = () => PlanosDevo.byId(Store.get('devoPlan')?.id);
+  const planLocked = (p) => !!p.completo && !hasFull();
+  const dayIndex = (k) => {
     const start = Store.get('devoPlan')?.start;
-    if (!start) return null;
-    const i = Math.round((dateOf(k) - dateOf(start)) / 864e5);
-    return i >= 0 && i < PLANO_30.length ? { day: i + 1, ...PLANO_30[i] } : null;
+    return start ? Math.round((dateOf(k) - dateOf(start)) / 864e5) : null;
+  };
+  function suggestion(k) {
+    const i = dayIndex(k);
+    const p = activePlan();
+    if (i === null || i < 0 || i >= p.dias.length) return null;
+    const t = PlanosDevo.temaOf(p);
+    return { day: i + 1, total: p.dias.length, plano: p.titulo, emoji: t?.emoji || '📖', ...p.dias[i] };
+  }
+  function choosePlan(id) {
+    Store.set('devoPlan', { id, start: todayKey() });
   }
 
   const hasContent = (e) => TEXT_KEYS.some((f) => (e[f] || '').trim());
@@ -73,6 +84,39 @@ const Devo = (() => {
   // ---------- estado da tela ----------
   let selected = todayKey();
   let planOpen = false;
+  let pickOpen = false;
+
+  function pickerHtml() {
+    const cur = Store.get('devoPlan')?.id || 'padrao30';
+    const P = PlanosDevo.PADRAO;
+    const planBtn = (p, label) => {
+      const locked = planLocked(p);
+      return `<button type="button" class="dp-plan ${p.id === cur ? 'on' : ''} ${locked ? 'locked' : ''}" data-dp="${p.id}" aria-pressed="${p.id === cur}">
+        <strong>${label || esc(p.titulo)}${locked ? ` <span class="rt-lock">${icon('lock', 12)} Hub completo</span>` : ''}</strong>
+        <small>${p.dias.length} dias${p.id === cur ? ' · plano atual' : ''}</small></button>`;
+    };
+    return `
+      <div class="card devo-pick" id="devoPick">
+        <div class="dp-head">
+          <h3 class="rt-h">Escolha seu devocional</h3>
+          <button class="icon-btn sm" data-devo="pick" aria-label="Fechar escolha de plano">${icon('x', 18)}</button>
+        </div>
+        <p class="muted">Siga o plano padrão ou escolha um tema pro momento que você está vivendo. Dá pra trocar quando quiser: o plano novo começa hoje e tudo o que você já escreveu continua guardado.</p>
+        <div class="dp-padrao">
+          <span class="dp-emoji" aria-hidden="true">📖</span>
+          <div><strong>${P.titulo}</strong><small>${P.desc}</small></div>
+          ${planBtn(P, 'começar este')}
+        </div>
+        <p class="rt-label">Por tema</p>
+        <div class="dp-temas">
+          ${TEMAS_DEVO.map((t) => `
+            <div class="dp-tema">
+              <p class="dp-tema-h"><span aria-hidden="true">${t.emoji}</span> ${esc(t.nome)}</p>
+              ${PlanosDevo.doTema(t.id).map((p) => planBtn(p)).join('')}
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
 
   function dayChip(k, today) {
     const e = entry(k);
@@ -127,18 +171,34 @@ const Devo = (() => {
 
     const sug = suggestion(selected);
     const using = sug && (e.ref || '').trim() === sug.ref;
-    const sugCard = sug ? `
+    const active = activePlan();
+    const cuidado = PlanosDevo.temaOf(active)?.cuidado;
+    const idx = dayIndex(today);
+    let sugCard = sug ? `
       <div class="card devo-sug">
         <span class="devo-sug-ico" aria-hidden="true">💡</span>
         <div class="devo-sug-txt">
-          <small>sugestão do dia · plano de 30 dias · dia ${sug.day} de ${PLANO_30.length}</small>
+          <small>sugestão do dia · ${sug.emoji} ${esc(sug.plano)} · dia ${sug.day} de ${sug.total}</small>
           <strong>${esc(sug.tema)}</strong>
           <span class="devo-sug-ref">${icon('bookOpen', 14)} ${esc(sug.ref)}</span>
           <span class="devo-sug-q">Pra pensar: ${esc(sug.pensar)}</span>
+          ${cuidado ? `<span class="devo-care">${esc(cuidado)}</span>` : ''}
         </div>
         ${using ? '<span class="answered-badge">✓ leitura do dia</span>'
           : `<button class="btn btn-soft btn-sm" data-devo="usesug">${e.ref ? 'trocar por esta' : 'usar esta leitura'}</button>`}
       </div>` : '';
+    if (!sug && selected === today && idx !== null && idx >= active.dias.length && !pickOpen) {
+      sugCard = `
+      <div class="card devo-sug">
+        <span class="devo-sug-ico" aria-hidden="true">🎉</span>
+        <div class="devo-sug-txt">
+          <small>plano concluído</small>
+          <strong>Você terminou “${esc(active.titulo)}”!</strong>
+          <span class="devo-sug-q">Que tal escolher o próximo? Tem plano padrão e planos por tema.</span>
+        </div>
+        <button class="btn btn-navy btn-sm" data-devo="pick">escolher plano</button>
+      </div>`;
+    }
 
     return `
       <div class="devo-bar">
@@ -149,10 +209,12 @@ const Devo = (() => {
         </div>
         <div class="devo-bar-actions">
           ${weekOf(today)[0] !== week[0] || selected !== today ? '<button class="btn btn-soft btn-sm" data-devo="today">hoje</button>' : ''}
+          <button class="btn btn-soft btn-sm" data-devo="pick" aria-expanded="${pickOpen}">📚 planos por tema</button>
           <button class="btn btn-soft btn-sm" data-devo="plan" aria-expanded="${planOpen}">${icon('calendar', 16)} planejar leituras</button>
         </div>
       </div>
 
+      ${pickOpen ? pickerHtml() : ''}
       <div class="week">${week.map((k) => dayChip(k, today)).join('')}</div>
       ${plan}
       ${sugCard}
@@ -211,6 +273,25 @@ const Devo = (() => {
     const day = e.target.closest('[data-day]');
     if (day) { selected = day.dataset.day; rerender(`[data-day="${selected}"]`); return; }
 
+    const dp = e.target.closest('[data-dp]');
+    if (dp) {
+      const p = PlanosDevo.byId(dp.dataset.dp);
+      if (planLocked(p)) { toast('Esse plano faz parte do Hub completo 🔒'); return; }
+      const cur = Store.get('devoPlan');
+      const i = dayIndex(todayKey());
+      const emAndamento = cur && i !== null && i > 0 && i < activePlan().dias.length;
+      const msg = p.id === (cur?.id || 'padrao30')
+        ? `Recomeçar “${p.titulo}” do dia 1, a partir de hoje?`
+        : `Começar “${p.titulo}” hoje?${emAndamento ? ` O plano “${activePlan().titulo}” deixa de aparecer como sugestão (o que você já escreveu continua salvo).` : ''}`;
+      if (!confirm(msg)) return;
+      choosePlan(p.id);
+      pickOpen = false;
+      selected = todayKey();
+      rerender('.devo-sug .btn');
+      toast(`${PlanosDevo.temaOf(p)?.emoji || '📖'} Plano “${p.titulo}” começa hoje!`);
+      return;
+    }
+
     const btn = e.target.closest('[data-devo]');
     if (!btn) return;
     const a = btn.dataset.devo;
@@ -219,6 +300,7 @@ const Devo = (() => {
       rerender(`[data-devo="${a}"]`);
     }
     if (a === 'today') { selected = todayKey(); rerender(`[data-day="${selected}"]`); }
+    if (a === 'pick') { pickOpen = !pickOpen; rerender(pickOpen ? '#devoPick [data-dp]' : '[data-devo="pick"]'); }
     if (a === 'plan') { planOpen = !planOpen; rerender(planOpen ? '[data-plan]' : '[data-devo="plan"]'); }
     if (a === 'done') { setDone(selected, true); rerender('[data-devo="undo"]'); toast(`Devocional concluído! +${XP_PER_DAY} XP`); }
     if (a === 'undo') { setDone(selected, false); rerender('[data-devo="done"]'); }
@@ -244,7 +326,7 @@ const Devo = (() => {
 
   // Ao abrir a tela pelo menu, volta para hoje (ou para o dia pedido pelo calendário).
   let pendingDay = null;
-  function onEnter() { selected = pendingDay || todayKey(); pendingDay = null; }
+  function onEnter() { selected = pendingDay || todayKey(); pendingDay = null; pickOpen = false; }
   function openDay(k) { pendingDay = k; location.hash = '#/devocional'; }
 
   return { render, onClick, onInput, onEnter, openDay, streak, entry, todayKey, ensurePlan, suggestion };
