@@ -252,6 +252,7 @@ alter table public.wall_reactions enable row level security;
 create policy "reage como si" on public.wall_reactions for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- O mural: mostra o texto de todos, mas o nome só quando NÃO é anônimo (e nunca o user_id).
+-- Substituída pela função mural_posts() em supabase/mural.sql.
 create or replace view public.mural as
 select w.id, w.kind, w.text, w.anonymous, w.answered, w.created_at,
        case when w.anonymous then null else p.name end as author,

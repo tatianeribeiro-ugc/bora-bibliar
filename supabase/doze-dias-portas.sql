@@ -121,3 +121,4 @@ select i.nome, i.email, i.telefone,
 from public.doze_dias_inscricoes i
 order by desafios_cumpridos desc, dias_que_abriu_no_dia desc, i.nome;
 revoke all on public.doze_dias_engajamento from anon, authenticated;
+alter view public.doze_dias_engajamento set (security_invoker = true);

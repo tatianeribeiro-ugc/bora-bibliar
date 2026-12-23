@@ -164,7 +164,8 @@ const Cloud = (() => {
       q(sb.from('attendance').select('announcement_id, created_at')),
       // resenhas() substitui a view reviews_public (supabase/resenhas.sql); a view fica de reserva até o SQL rodar.
       sb.rpc('resenhas').then((r) => (r.error ? q(sb.from('reviews_public').select('*')) : r.data || [])),
-      q(sb.from('mural').select('*')),
+      // mural_posts() substitui a view mural (supabase/mural.sql); a view fica de reserva até o SQL rodar.
+      sb.rpc('mural_posts').then((r) => (r.error ? q(sb.from('mural').select('*')) : r.data || [])),
       q(sb.from('settings').select('*')),
       q(sb.from('profiles').select('id, name, xp_total, xp_month, ch_total, ch_month, month_key')),
     ]);
