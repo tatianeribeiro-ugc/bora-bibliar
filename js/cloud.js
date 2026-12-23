@@ -162,7 +162,8 @@ const Cloud = (() => {
       sb.rpc('qtd_presentes').then((r) => r.data || 0),
       q(sb.from('announcements').select('*')),
       q(sb.from('attendance').select('announcement_id, created_at')),
-      q(sb.from('reviews_public').select('*')),
+      // resenhas() substitui a view reviews_public (supabase/resenhas.sql); a view fica de reserva até o SQL rodar.
+      sb.rpc('resenhas').then((r) => (r.error ? q(sb.from('reviews_public').select('*')) : r.data || [])),
       q(sb.from('mural').select('*')),
       q(sb.from('settings').select('*')),
       q(sb.from('profiles').select('id, name, xp_total, xp_month, ch_total, ch_month, month_key')),

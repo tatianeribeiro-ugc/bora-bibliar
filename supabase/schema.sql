@@ -213,6 +213,7 @@ create table if not exists public.review_likes (
 alter table public.review_likes enable row level security;
 create policy "curte como si" on public.review_likes for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- Substituída pela função resenhas() em supabase/resenhas.sql (rode depois de planos.sql e presentes.sql).
 create or replace view public.reviews_public as
 select r.id, r.book_id, r.text, r.rating, r.created_at, p.name as author,
        (r.user_id = auth.uid()) as mine,
